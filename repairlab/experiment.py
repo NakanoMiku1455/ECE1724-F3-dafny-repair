@@ -1,0 +1,311 @@
+"""Audit benchmark cases, run the two experiment arms, and summarize paired outcomes."""
+
+from __future__ import annotations
+
+import json
+import os
+import platform
+import random
+import re
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+from .cases import Case, suite_digest
+from .dafny import Dafny, Verification, model_arguments
+
+
+ARMS = ("diagnostic", "counterexample")
+PROTOCOL_VERSION = 2
+SYSTEM_PROMPT = """Repair a small Dafny method. Use the verifier feedback. You may edit only the executable or proof expressions at the listed lines. Preserve the public specification and all other text. Reply with a JSON object of the form {"edits":{"7":"x + 1"}}. Keys are displayed source line numbers. For example, if line 7 contains `r := x;` and it should assign `x + 1`, use the JSON above. You may edit multiple listed lines. Use existing variables and ordinary Dafny integer, Boolean and conditional expressions."""
+
+
+def json_file(destination: Path, value) -> None:
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    temp = destination.with_suffix(destination.suffix + ".tmp")
+    temp.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    temp.replace(destination)
+
+
+def audit_suite(dafny: Dafny, cases: list[Case], jobs: int) -> dict:
+    bases = {case.base_id: case for case in cases}
+
+    def check_reference(case: Case) -> tuple[str, dict]:
+        v = dafny.verify(case.reference_source)
+        expected = [value for _, value in case.oracle]
+        oracle_agrees = v.status == "verified" and dafny.replay(case, case.reference_source) == expected
+        return case.base_id, {"verification": asdict(v), "oracle_agrees": oracle_agrees}
+
+    def check_defect(case: Case) -> dict:
+        vote = dafny.verify(case.source, True)
+        seen = dafny.replay(case, case.source)
+        mismatches = [
+            {"inputs": args, "actual": actual, "expected": expected}
+            for (args, expected), actual in zip(case.oracle, seen)
+            if actual != expected
+        ]
+        input_values = model_arguments(vote.counterexample, case)
+        witness = None
+        if input_values is not None:
+            expected = dict(case.oracle)[input_values]
+            actual = seen[list(dict(case.oracle)).index(input_values)]
+            witness = {"inputs": input_values, "actual": actual, "expected": expected,
+                       "reproduces_output_mismatch": actual != expected}
+        difference_lines = [
+            i for i, (a, b) in enumerate(zip(case.reference_source.splitlines(), case.source.splitlines()), 1)
+            if a != b
+        ]
+        one_typed_change = difference_lines == [case.changed_line] and any(
+            slot.line == case.changed_line and slot.kind == case.kind for slot in case.slots
+        )
+        correct_behavior = bool(mismatches) if case.kind == "code" else not mismatches
+        return {
+            "id": case.id, "base_id": case.base_id, "family": case.family, "kind": case.kind,
+            "verification": asdict(vote), "oracle_inputs": len(case.oracle),
+            "mismatch_count": len(mismatches), "example_mismatch": mismatches[0] if mismatches else None,
+            "model_replay": witness, "one_typed_change": one_typed_change,
+            "valid_defect": vote.status == "verification_failure" and correct_behavior and one_typed_change,
+        }
+
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        ref_futures = pool.map(check_reference, bases.values())
+        case_futures = pool.map(check_defect, cases)
+        references = dict(ref_futures)
+        defects = list(case_futures)
+    for row in defects:
+        row["eligible"] = row["valid_defect"] and references[row["base_id"]]["oracle_agrees"]
+    by_kind = {}
+    for kind in ("code", "proof"):
+        rows = [row for row in defects if row["kind"] == kind]
+        by_kind[kind] = {
+            "cases": len(rows),
+            "eligible": sum(row["eligible"] for row in rows),
+            "reported_models": sum(bool(row["verification"]["counterexample"]) for row in rows),
+            "models_with_legal_integer_inputs": sum(row["model_replay"] is not None for row in rows),
+            "models_reproducing_output_mismatch": sum(
+                bool(row["model_replay"] and row["model_replay"]["reproduces_output_mismatch"]) for row in rows),
+        }
+    return {"dafny": dafny.version, "suite_sha256": suite_digest(cases), "summary": by_kind,
+            "references": references, "cases": defects}
+
+
+@dataclass(frozen=True)
+class Reply:
+    text: str
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+
+
+class ChatClient:
+    """Small adapter for an explicitly configured OpenAI-compatible endpoint."""
+
+    def __init__(self, model: str, max_tokens: int):
+        self.model = model
+        self.max_tokens = max_tokens
+        self.base_url = os.getenv("REPAIR_API_BASE", "https://api.openai.com/v1").rstrip("/")
+        parsed = urllib.parse.urlsplit(self.base_url)
+        local = parsed.hostname in {"localhost", "127.0.0.1", "::1"}
+        if (not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment
+                or (parsed.scheme != "https" and not (parsed.scheme == "http" and local))):
+            raise ValueError("Use an HTTPS endpoint, or HTTP on localhost, without credentials in the URL.")
+        self.api_key = os.getenv("REPAIR_API_KEY")
+        if not self.api_key and self.base_url == "https://api.openai.com/v1":
+            self.api_key = os.getenv("OPENAI_API_KEY")
+        if not self.api_key and not local:
+            raise ValueError("Set REPAIR_API_KEY for this endpoint, or OPENAI_API_KEY for api.openai.com.")
+        deepseek = parsed.hostname == "api.deepseek.com"
+        self.token_limit_field = "max_tokens" if local or deepseek else "max_completion_tokens"
+        self.generation_options = {"thinking": {"type": "disabled"}, "temperature": 0} if deepseek else {}
+
+    def edit(self, messages: list[dict[str, str]]) -> Reply:
+        body = {"model": self.model, "messages": messages, self.token_limit_field: self.max_tokens,
+                **self.generation_options}
+        headers = {"Content-Type": "application/json"}
+        if self.api_key:
+            headers["Authorization"] = "Bearer " + self.api_key
+        req = urllib.request.Request(self.base_url + "/chat/completions", json.dumps(body).encode(), headers)
+        try:
+            with urllib.request.urlopen(req, timeout=90) as response:
+                payload = json.load(response)
+            usage = payload.get("usage") or {}
+            content = payload["choices"][0]["message"]["content"]
+        except urllib.error.HTTPError as exc:
+            raise RuntimeError(f"Model request failed (HTTP {exc.code}). Check endpoint, model and API access.") from None
+        except (urllib.error.URLError, TimeoutError, KeyError, IndexError, TypeError, ValueError):
+            raise RuntimeError("Model request failed or returned an unexpected response.") from None
+        return Reply(content if isinstance(content, str) else "", usage.get("prompt_tokens"), usage.get("completion_tokens"))
+
+
+def parse_edits(answer: str) -> dict[str, str]:
+    answer = answer.strip()
+    fenced = re.fullmatch(r"```(?:json)?\s*([\s\S]*?)\s*```", answer, re.IGNORECASE)
+    if fenced:
+        answer = fenced.group(1)
+    try:
+        parsed = json.loads(answer)
+    except json.JSONDecodeError:
+        raise ValueError("Invalid JSON. Return only an object with an edits object.") from None
+    if not isinstance(parsed, dict) or set(parsed) != {"edits"} or not isinstance(parsed["edits"], dict):
+        raise ValueError("Return an object containing only the edits object.")
+    return parsed["edits"]
+
+
+def model_prompt(case: Case, source: str, feedback: str) -> str:
+    numbered = "\n".join(f"{i}: {line}" for i, line in enumerate(source.splitlines(), 1))
+    editable = ", ".join(str(slot.line) for slot in case.slots)
+    return f"Task: {case.description}\nEditable lines: {editable}\n\n{numbered}\n\nVerifier feedback:\n{feedback}"
+
+
+def run_case(dafny: Dafny, case: Case, arm: str, client: ChatClient | None,
+             attempt_limit: int, repetition: int) -> dict:
+    started = time.monotonic()
+    exposed = arm == "counterexample"
+    source = case.source
+    initial = dafny.verify(source, exposed)
+    if initial.status != "verification_failure":
+        raise RuntimeError(f"{case.id} did not reproduce the expected initial verifier failure: {initial.status}.")
+    attempts = []
+    success = False
+    feedback = initial.feedback()
+    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    for i in range(1, attempt_limit + 1):
+        prompt = model_prompt(case, source, feedback)
+        messages.append({"role": "user", "content": prompt})
+        model_started = time.monotonic()
+        if client is None:
+            original = next(slot.expression for slot in case.slots if slot.line == case.changed_line)
+            reply = Reply(json.dumps({"edits": {str(case.changed_line): original}}))
+        else:
+            reply = client.edit(messages)
+        attempt = {"number": i, "prompt": prompt, "reply": reply.text,
+                   "input_tokens": reply.input_tokens, "output_tokens": reply.output_tokens,
+                   "model_seconds": time.monotonic() - model_started}
+        attempts.append(attempt)
+        messages.append({"role": "assistant", "content": reply.text})
+        try:
+            source = case.edited_source(source, parse_edits(reply.text))
+        except ValueError as exc:
+            feedback = f"Edit rejected: {exc}"
+            attempt["status"] = "invalid_edit"
+            continue
+        v = dafny.verify(source, exposed)
+        attempt["verification"] = asdict(v)
+        attempt["status"] = v.status
+        feedback = v.feedback()
+        if v.status != "verified":
+            continue
+        replay_started = time.monotonic()
+        values = dafny.replay(case, source)
+        attempt["replay_seconds"] = time.monotonic() - replay_started
+        if values == [expected for _, expected in case.oracle]:
+            attempt["status"] = "accepted"
+            success = True
+            break
+        attempt["status"] = "failed_behavior_check"
+        feedback = "Verification passed, but grading found a behavioral mismatch."
+    return {"id": case.id, "kind": case.kind, "base_id": case.base_id, "family": case.family,
+            "arm": arm, "rep": repetition, "success": success, "initial": asdict(initial),
+            "attempts": attempts, "seconds": time.monotonic() - started, "final_source": source,
+            "code_changed": case.code_changed(source)}
+
+
+def read_runs(log: Path) -> list[dict]:
+    if not log.exists():
+        return []
+    return [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def evaluate(dafny: Dafny, cases: list[Case], out: Path, client: ChatClient | None,
+             attempt_limit: int, repetitions: int, seed: int) -> list[dict]:
+    meta = {"protocol_version": PROTOCOL_VERSION, "suite_sha256": suite_digest(cases),
+            "case_count": len(cases), "dafny": dafny.version, "python": platform.python_version(),
+            "mode": "model" if client else "reference_replay_demo",
+            "model": client.model if client else None, "api_base": client.base_url if client else None,
+            "max_completion_tokens": client.max_tokens if client else None,
+            "attempts": attempt_limit, "repetitions": repetitions, "random_order_seed": seed,
+            "tool_seconds": dafny.timeout, "system_prompt": SYSTEM_PROMPT}
+    if client:
+        meta["token_limit_field"] = client.token_limit_field
+        if client.generation_options:
+            meta["generation_options"] = client.generation_options
+    meta_path, log = out / "protocol.json", out / "runs.jsonl"
+    if meta_path.exists() and json.loads(meta_path.read_text(encoding="utf-8")) != meta:
+        raise ValueError("This output folder already contains a different protocol. Use a fresh folder.")
+    if not meta_path.exists():
+        if log.exists():
+            raise ValueError("Existing run log has no protocol. Use a fresh folder.")
+        json_file(meta_path, meta)
+    previous = read_runs(log)
+    done = {(r["id"], r["rep"], r["arm"]) for r in previous}
+    if len(done) != len(previous):
+        raise ValueError("Run log contains duplicate case/repetition/arm records.")
+    queue = [(case, rep, arm) for case in cases for rep in range(1, repetitions + 1) for arm in ARMS]
+    random.Random(seed).shuffle(queue)
+    for case, rep, arm in queue:
+        if (case.id, rep, arm) in done:
+            continue
+        record = run_case(dafny, case, arm, client, attempt_limit, rep)
+        # Only completed arms are appended. If infrastructure fails, rerun with the same protocol.
+        with log.open("a", encoding="utf-8") as file:
+            file.write(json.dumps(record) + "\n")
+        print(f"{case.id} {arm}: {'accepted' if record['success'] else 'budget exhausted'}", flush=True)
+    return read_runs(log)
+
+
+def summarize(records: list[dict], protocol: dict) -> dict:
+    paired = defaultdict(dict)
+    for row in records:
+        paired[(row["id"], row["rep"])][row["arm"]] = row
+    complete = [pair for pair in paired.values() if set(pair) == set(ARMS)]
+    expected_pairs = protocol["case_count"] * protocol["repetitions"]
+    result = {"expected_pairs": expected_pairs, "complete_pairs": len(complete),
+              "incomplete_pairs": len(paired) - len(complete), "unstarted_pairs": expected_pairs - len(paired),
+              "groups": {}}
+    for group in ("all", "code", "proof", "initial_counterexample_available"):
+        if group == "all":
+            pairs = complete
+        elif group == "initial_counterexample_available":
+            pairs = [p for p in complete if p["counterexample"]["initial"]["counterexample"]]
+        else:
+            pairs = [p for p in complete if p["diagnostic"]["kind"] == group]
+        counts = Counter((p["diagnostic"]["success"], p["counterexample"]["success"]) for p in pairs)
+        n = len(pairs)
+        scores = {}
+        for arm in ARMS:
+            rows = [pair[arm] for pair in pairs]
+            attempts = [a for row in rows for a in row["attempts"]]
+            available = [a for a in attempts if a["input_tokens"] is not None and a["output_tokens"] is not None]
+            successes = sum(row["success"] for row in rows)
+            scores[arm] = {
+                "successes": successes,
+                "success_rate": successes / n if n else None,
+                "mean_attempts": len(attempts) / n if n else None,
+                "mean_runtime_seconds": sum(r["seconds"] for r in rows) / n if n else None,
+                "input_tokens_reported": sum(a["input_tokens"] for a in available) if available else None,
+                "output_tokens_reported": sum(a["output_tokens"] for a in available) if available else None,
+                "calls_with_usage": len(available),
+                "mean_extraction_seconds": (
+                    sum(r["initial"]["extract_seconds"] + sum(
+                        a.get("verification", {}).get("extract_seconds", 0) for a in r["attempts"]
+                    ) for r in rows) / n if n else None),
+                "accepted_with_code_change": sum(r["success"] and r["code_changed"] for r in rows),
+            }
+        result["groups"][group] = {
+            "pairs": n, "both_success": counts[True, True], "diagnostics_only_success": counts[True, False],
+            "counterexample_only_success": counts[False, True], "neither_success": counts[False, False],
+            "counterexample_lift_pp": 100 * (counts[False, True] - counts[True, False]) / n if n else None,
+            "initial_models": sum(bool(p["counterexample"]["initial"]["counterexample"]) for p in pairs),
+            "arms": scores,
+        }
+    base_scores = defaultdict(list)
+    for pair in complete:
+        base = pair["diagnostic"]["base_id"]
+        base_scores[base].append(int(pair["counterexample"]["success"]) - int(pair["diagnostic"]["success"]))
+    result["by_base"] = {name: {"pairs": len(values), "lift_pp": 100 * sum(values) / len(values)}
+                         for name, values in sorted(base_scores.items())}
+    return result

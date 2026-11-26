@@ -1,0 +1,3417 @@
+{
+  "cases": [
+    {
+      "base_id": "CapUpper1",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": 3,
+        "expected": 2,
+        "inputs": [
+          3
+        ]
+      },
+      "family": "cap",
+      "id": "formal-001",
+      "kind": "code",
+      "mismatch_count": 8,
+      "model_replay": {
+        "actual": 3,
+        "expected": 2,
+        "inputs": [
+          3
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 3 == x;\n Candidate.dfy(6,16):\n assume 3 == x && 3 == r;",
+        "diagnostic": "Candidate.dfy(10,2): Error: assertion might not hold\n   |\n10 |   assert r <= (if x > 2 then 2 else x);\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.75,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7650000000001
+      }
+    },
+    {
+      "base_id": "CapUpper1",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": -11,
+        "expected": -10,
+        "inputs": [
+          -10
+        ]
+      },
+      "family": "cap",
+      "id": "formal-002",
+      "kind": "code",
+      "mismatch_count": 13,
+      "model_replay": {
+        "actual": -1,
+        "expected": 0,
+        "inputs": [
+          0
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 0 == x;\n Candidate.dfy(8,16):\n assume 0 == x && -1 == r;",
+        "diagnostic": "Candidate.dfy(11,2): Error: assertion might not hold\n   |\n11 |   assert r == (if x > 2 then 2 else x);\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.765999999999849,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.75
+      }
+    },
+    {
+      "base_id": "CapUpper1",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "cap",
+      "id": "formal-003",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 0,
+        "expected": 0,
+        "inputs": [
+          0
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 0 == x;\n Candidate.dfy(8,10):\n assume 0 == x && 0 == r;",
+        "diagnostic": "Candidate.dfy(10,2): Error: assertion might not hold\n   |\n10 |   assert r < (if x > 2 then 2 else x);\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.75,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.75
+      }
+    },
+    {
+      "base_id": "CapUpper1",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "cap",
+      "id": "formal-004",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 0,
+        "expected": 0,
+        "inputs": [
+          0
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 0 == x;\n Candidate.dfy(8,10):\n assume 0 == x && 0 == r;",
+        "diagnostic": "Candidate.dfy(11,2): Error: assertion might not hold\n   |\n11 |   assert r == (if x > 2 then 2 else x) + 1;\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7660000000000764,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.75
+      }
+    },
+    {
+      "base_id": "CapLower1",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": -1,
+        "expected": -2,
+        "inputs": [
+          -10
+        ]
+      },
+      "family": "cap",
+      "id": "formal-005",
+      "kind": "code",
+      "mismatch_count": 8,
+      "model_replay": {
+        "actual": -1,
+        "expected": -2,
+        "inputs": [
+          -3
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume -3 == x;\n Candidate.dfy(6,17):\n assume -3 == x && -1 == r;",
+        "diagnostic": "Candidate.dfy(10,2): Error: assertion might not hold\n   |\n10 |   assert r <= (if x < -2 then -2 else x);\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.75,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.75
+      }
+    },
+    {
+      "base_id": "CapLower1",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": -3,
+        "expected": -2,
+        "inputs": [
+          -2
+        ]
+      },
+      "family": "cap",
+      "id": "formal-006",
+      "kind": "code",
+      "mismatch_count": 13,
+      "model_replay": {
+        "actual": 7,
+        "expected": 8,
+        "inputs": [
+          8
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 8 == x;\n Candidate.dfy(8,16):\n assume 8 == x && 7 == r;",
+        "diagnostic": "Candidate.dfy(11,2): Error: assertion might not hold\n   |\n11 |   assert r == (if x < -2 then -2 else x);\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.75,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.75
+      }
+    },
+    {
+      "base_id": "CapLower1",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "cap",
+      "id": "formal-007",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 0,
+        "expected": 0,
+        "inputs": [
+          0
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 0 == x;\n Candidate.dfy(8,10):\n assume 0 == x && 0 == r;",
+        "diagnostic": "Candidate.dfy(10,2): Error: assertion might not hold\n   |\n10 |   assert r < (if x < -2 then -2 else x);\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.75,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.75
+      }
+    },
+    {
+      "base_id": "CapLower1",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "cap",
+      "id": "formal-008",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 0,
+        "expected": 0,
+        "inputs": [
+          0
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 0 == x;\n Candidate.dfy(8,10):\n assume 0 == x && 0 == r;",
+        "diagnostic": "Candidate.dfy(11,2): Error: assertion might not hold\n   |\n11 |   assert r == (if x < -2 then -2 else x) + 1;\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.765999999999849,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.75
+      }
+    },
+    {
+      "base_id": "CapUpper2",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": 5,
+        "expected": 4,
+        "inputs": [
+          5
+        ]
+      },
+      "family": "cap",
+      "id": "formal-009",
+      "kind": "code",
+      "mismatch_count": 6,
+      "model_replay": {
+        "actual": 5,
+        "expected": 4,
+        "inputs": [
+          5
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 5 == x;\n Candidate.dfy(6,16):\n assume 5 == x && 5 == r;",
+        "diagnostic": "Candidate.dfy(10,2): Error: assertion might not hold\n   |\n10 |   assert r <= (if x > 4 then 4 else x);\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.8129999999998745,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7650000000001
+      }
+    },
+    {
+      "base_id": "CapUpper2",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": -11,
+        "expected": -10,
+        "inputs": [
+          -10
+        ]
+      },
+      "family": "cap",
+      "id": "formal-010",
+      "kind": "code",
+      "mismatch_count": 15,
+      "model_replay": {
+        "actual": -2,
+        "expected": -1,
+        "inputs": [
+          -1
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume -1 == x;\n Candidate.dfy(8,16):\n assume -1 == x && -2 == r;",
+        "diagnostic": "Candidate.dfy(11,2): Error: assertion might not hold\n   |\n11 |   assert r == (if x > 4 then 4 else x);\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.8129999999998745,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7650000000001
+      }
+    },
+    {
+      "base_id": "CapUpper2",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "cap",
+      "id": "formal-011",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 0,
+        "expected": 0,
+        "inputs": [
+          0
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 0 == x;\n Candidate.dfy(8,10):\n assume 0 == x && 0 == r;",
+        "diagnostic": "Candidate.dfy(10,2): Error: assertion might not hold\n   |\n10 |   assert r < (if x > 4 then 4 else x);\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.8279999999999745,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.75
+      }
+    },
+    {
+      "base_id": "CapUpper2",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "cap",
+      "id": "formal-012",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 0,
+        "expected": 0,
+        "inputs": [
+          0
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 0 == x;\n Candidate.dfy(8,10):\n assume 0 == x && 0 == r;",
+        "diagnostic": "Candidate.dfy(11,2): Error: assertion might not hold\n   |\n11 |   assert r == (if x > 4 then 4 else x) + 1;\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.75,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.8130000000001019
+      }
+    },
+    {
+      "base_id": "CapLower2",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": -3,
+        "expected": -4,
+        "inputs": [
+          -10
+        ]
+      },
+      "family": "cap",
+      "id": "formal-013",
+      "kind": "code",
+      "mismatch_count": 6,
+      "model_replay": {
+        "actual": -3,
+        "expected": -4,
+        "inputs": [
+          -5
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume -5 == x;\n Candidate.dfy(6,17):\n assume -5 == x && -3 == r;",
+        "diagnostic": "Candidate.dfy(10,2): Error: assertion might not hold\n   |\n10 |   assert r <= (if x < -4 then -4 else x);\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7029999999999745,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7349999999999
+      }
+    },
+    {
+      "base_id": "CapLower2",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": -5,
+        "expected": -4,
+        "inputs": [
+          -4
+        ]
+      },
+      "family": "cap",
+      "id": "formal-014",
+      "kind": "code",
+      "mismatch_count": 15,
+      "model_replay": {
+        "actual": 4,
+        "expected": 5,
+        "inputs": [
+          5
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 5 == x;\n Candidate.dfy(8,16):\n assume 5 == x && 4 == r;",
+        "diagnostic": "Candidate.dfy(11,2): Error: assertion might not hold\n   |\n11 |   assert r == (if x < -4 then -4 else x);\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7349999999999,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7190000000000509
+      }
+    },
+    {
+      "base_id": "CapLower2",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "cap",
+      "id": "formal-015",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 0,
+        "expected": 0,
+        "inputs": [
+          0
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 0 == x;\n Candidate.dfy(8,10):\n assume 0 == x && 0 == r;",
+        "diagnostic": "Candidate.dfy(10,2): Error: assertion might not hold\n   |\n10 |   assert r < (if x < -4 then -4 else x);\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7349999999999,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7190000000000509
+      }
+    },
+    {
+      "base_id": "CapLower2",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "cap",
+      "id": "formal-016",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 0,
+        "expected": 0,
+        "inputs": [
+          0
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 0 == x;\n Candidate.dfy(8,10):\n assume 0 == x && 0 == r;",
+        "diagnostic": "Candidate.dfy(11,2): Error: assertion might not hold\n   |\n11 |   assert r == (if x < -4 then -4 else x) + 1;\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.8129999999998745,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7180000000000746
+      }
+    },
+    {
+      "base_id": "CapUpper3",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": 8,
+        "expected": 7,
+        "inputs": [
+          8
+        ]
+      },
+      "family": "cap",
+      "id": "formal-017",
+      "kind": "code",
+      "mismatch_count": 3,
+      "model_replay": {
+        "actual": 8,
+        "expected": 7,
+        "inputs": [
+          8
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 8 == x;\n Candidate.dfy(6,16):\n assume 8 == x && 8 == r;",
+        "diagnostic": "Candidate.dfy(10,2): Error: assertion might not hold\n   |\n10 |   assert r <= (if x > 7 then 7 else x);\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7660000000000764,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.765999999999849
+      }
+    },
+    {
+      "base_id": "CapUpper3",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": -11,
+        "expected": -10,
+        "inputs": [
+          -10
+        ]
+      },
+      "family": "cap",
+      "id": "formal-018",
+      "kind": "code",
+      "mismatch_count": 18,
+      "model_replay": {
+        "actual": 4,
+        "expected": 5,
+        "inputs": [
+          5
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 5 == x;\n Candidate.dfy(8,16):\n assume 5 == x && 4 == r;",
+        "diagnostic": "Candidate.dfy(11,2): Error: assertion might not hold\n   |\n11 |   assert r == (if x > 7 then 7 else x);\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7810000000001764,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.765999999999849
+      }
+    },
+    {
+      "base_id": "CapUpper3",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "cap",
+      "id": "formal-019",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 0,
+        "expected": 0,
+        "inputs": [
+          0
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 0 == x;\n Candidate.dfy(8,10):\n assume 0 == x && 0 == r;",
+        "diagnostic": "Candidate.dfy(10,2): Error: assertion might not hold\n   |\n10 |   assert r < (if x > 7 then 7 else x);\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.765999999999849,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7810000000001764
+      }
+    },
+    {
+      "base_id": "CapUpper3",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "cap",
+      "id": "formal-020",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 0,
+        "expected": 0,
+        "inputs": [
+          0
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 0 == x;\n Candidate.dfy(8,10):\n assume 0 == x && 0 == r;",
+        "diagnostic": "Candidate.dfy(11,2): Error: assertion might not hold\n   |\n11 |   assert r == (if x > 7 then 7 else x) + 1;\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7970000000000255,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7189999999998236
+      }
+    },
+    {
+      "base_id": "CapLower3",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": -6,
+        "expected": -7,
+        "inputs": [
+          -10
+        ]
+      },
+      "family": "cap",
+      "id": "formal-021",
+      "kind": "code",
+      "mismatch_count": 3,
+      "model_replay": {
+        "actual": -6,
+        "expected": -7,
+        "inputs": [
+          -8
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume -8 == x;\n Candidate.dfy(6,17):\n assume -8 == x && -6 == r;",
+        "diagnostic": "Candidate.dfy(10,2): Error: assertion might not hold\n   |\n10 |   assert r <= (if x < -7 then -7 else x);\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7960000000000491,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.75
+      }
+    },
+    {
+      "base_id": "CapLower3",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": -8,
+        "expected": -7,
+        "inputs": [
+          -7
+        ]
+      },
+      "family": "cap",
+      "id": "formal-022",
+      "kind": "code",
+      "mismatch_count": 18,
+      "model_replay": {
+        "actual": 7,
+        "expected": 8,
+        "inputs": [
+          8
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 8 == x;\n Candidate.dfy(8,16):\n assume 8 == x && 7 == r;",
+        "diagnostic": "Candidate.dfy(11,2): Error: assertion might not hold\n   |\n11 |   assert r == (if x < -7 then -7 else x);\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7809999999999491,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.75
+      }
+    },
+    {
+      "base_id": "CapLower3",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "cap",
+      "id": "formal-023",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 0,
+        "expected": 0,
+        "inputs": [
+          0
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 0 == x;\n Candidate.dfy(8,10):\n assume 0 == x && 0 == r;",
+        "diagnostic": "Candidate.dfy(10,2): Error: assertion might not hold\n   |\n10 |   assert r < (if x < -7 then -7 else x);\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7809999999999491,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7190000000000509
+      }
+    },
+    {
+      "base_id": "CapLower3",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "cap",
+      "id": "formal-024",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 0,
+        "expected": 0,
+        "inputs": [
+          0
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 0 == x;\n Candidate.dfy(8,10):\n assume 0 == x && 0 == r;",
+        "diagnostic": "Candidate.dfy(11,2): Error: assertion might not hold\n   |\n11 |   assert r == (if x < -7 then -7 else x) + 1;\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7970000000000255,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7189999999998236
+      }
+    },
+    {
+      "base_id": "ShiftedDistance1",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": 9,
+        "expected": 8,
+        "inputs": [
+          -10
+        ]
+      },
+      "family": "distance",
+      "id": "formal-025",
+      "kind": "code",
+      "mismatch_count": 8,
+      "model_replay": {
+        "actual": 2,
+        "expected": 1,
+        "inputs": [
+          -3
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume -3 == x;\n Candidate.dfy(6,23):\n assume -3 == x && 2 == r;",
+        "diagnostic": "Candidate.dfy(10,2): Error: assertion might not hold\n   |\n10 |   assert r <= (if x < (-2) then (-2) - x else x - (-2));\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7809999999999491,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.765999999999849
+      }
+    },
+    {
+      "base_id": "ShiftedDistance1",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": -1,
+        "expected": 0,
+        "inputs": [
+          -2
+        ]
+      },
+      "family": "distance",
+      "id": "formal-026",
+      "kind": "code",
+      "mismatch_count": 13,
+      "model_replay": {
+        "actual": 9,
+        "expected": 10,
+        "inputs": [
+          8
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 8 == x;\n Candidate.dfy(8,23):\n assume 8 == x && 9 == r;",
+        "diagnostic": "Candidate.dfy(11,2): Error: assertion might not hold\n   |\n11 |   assert r == (if x < (-2) then (-2) - x else x - (-2));\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7809999999999491,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.765999999999849
+      }
+    },
+    {
+      "base_id": "ShiftedDistance1",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "distance",
+      "id": "formal-027",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 2,
+        "expected": 2,
+        "inputs": [
+          0
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 0 == x;\n Candidate.dfy(8,17):\n assume 0 == x && 2 == r;",
+        "diagnostic": "Candidate.dfy(10,2): Error: assertion might not hold\n   |\n10 |   assert r < (if x < (-2) then (-2) - x else x - (-2));\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7809999999999491,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.734000000000151
+      }
+    },
+    {
+      "base_id": "ShiftedDistance1",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "distance",
+      "id": "formal-028",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 2,
+        "expected": 2,
+        "inputs": [
+          0
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 0 == x;\n Candidate.dfy(8,17):\n assume 0 == x && 2 == r;",
+        "diagnostic": "Candidate.dfy(11,2): Error: assertion might not hold\n   |\n11 |   assert r == (if x < (-2) then (-2) - x else x - (-2)) + 1;\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7650000000001,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7349999999999
+      }
+    },
+    {
+      "base_id": "ShiftedDistance2",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": 12,
+        "expected": 11,
+        "inputs": [
+          -10
+        ]
+      },
+      "family": "distance",
+      "id": "formal-029",
+      "kind": "code",
+      "mismatch_count": 11,
+      "model_replay": {
+        "actual": 2,
+        "expected": 1,
+        "inputs": [
+          0
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 0 == x;\n Candidate.dfy(6,22):\n assume 0 == x && 2 == r;",
+        "diagnostic": "Candidate.dfy(10,2): Error: assertion might not hold\n   |\n10 |   assert r <= (if x < (1) then (1) - x else x - (1));\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7650000000001,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7349999999999
+      }
+    },
+    {
+      "base_id": "ShiftedDistance2",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": -1,
+        "expected": 0,
+        "inputs": [
+          1
+        ]
+      },
+      "family": "distance",
+      "id": "formal-030",
+      "kind": "code",
+      "mismatch_count": 10,
+      "model_replay": {
+        "actual": 8,
+        "expected": 9,
+        "inputs": [
+          10
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 10 == x;\n Candidate.dfy(8,22):\n assume 10 == x && 8 == r;",
+        "diagnostic": "Candidate.dfy(11,2): Error: assertion might not hold\n   |\n11 |   assert r == (if x < (1) then (1) - x else x - (1));\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7809999999999491,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7349999999999
+      }
+    },
+    {
+      "base_id": "ShiftedDistance2",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "distance",
+      "id": "formal-031",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 5,
+        "expected": 5,
+        "inputs": [
+          6
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 6 == x;\n Candidate.dfy(8,16):\n assume 6 == x && 5 == r;",
+        "diagnostic": "Candidate.dfy(10,2): Error: assertion might not hold\n   |\n10 |   assert r < (if x < (1) then (1) - x else x - (1));\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7650000000001,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7349999999999
+      }
+    },
+    {
+      "base_id": "ShiftedDistance2",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "distance",
+      "id": "formal-032",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 7,
+        "expected": 7,
+        "inputs": [
+          8
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 8 == x;\n Candidate.dfy(8,16):\n assume 8 == x && 7 == r;",
+        "diagnostic": "Candidate.dfy(11,2): Error: assertion might not hold\n   |\n11 |   assert r == (if x < (1) then (1) - x else x - (1)) + 1;\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7970000000000255,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7809999999999491
+      }
+    },
+    {
+      "base_id": "ShiftedDistance3",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": 14,
+        "expected": 13,
+        "inputs": [
+          -10
+        ]
+      },
+      "family": "distance",
+      "id": "formal-033",
+      "kind": "code",
+      "mismatch_count": 13,
+      "model_replay": {
+        "actual": 2,
+        "expected": 1,
+        "inputs": [
+          2
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 2 == x;\n Candidate.dfy(6,22):\n assume 2 == x && 2 == r;",
+        "diagnostic": "Candidate.dfy(10,2): Error: assertion might not hold\n   |\n10 |   assert r <= (if x < (3) then (3) - x else x - (3));\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7810000000001764,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.765999999999849
+      }
+    },
+    {
+      "base_id": "ShiftedDistance3",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": -1,
+        "expected": 0,
+        "inputs": [
+          3
+        ]
+      },
+      "family": "distance",
+      "id": "formal-034",
+      "kind": "code",
+      "mismatch_count": 8,
+      "model_replay": {
+        "actual": 6,
+        "expected": 7,
+        "inputs": [
+          10
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 10 == x;\n Candidate.dfy(8,22):\n assume 10 == x && 6 == r;",
+        "diagnostic": "Candidate.dfy(11,2): Error: assertion might not hold\n   |\n11 |   assert r == (if x < (3) then (3) - x else x - (3));\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7650000000001,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7660000000000764
+      }
+    },
+    {
+      "base_id": "ShiftedDistance3",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "distance",
+      "id": "formal-035",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 7,
+        "expected": 7,
+        "inputs": [
+          10
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 10 == x;\n Candidate.dfy(8,16):\n assume 10 == x && 7 == r;",
+        "diagnostic": "Candidate.dfy(10,2): Error: assertion might not hold\n   |\n10 |   assert r < (if x < (3) then (3) - x else x - (3));\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7810000000001764,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.75
+      }
+    },
+    {
+      "base_id": "ShiftedDistance3",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "distance",
+      "id": "formal-036",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 5,
+        "expected": 5,
+        "inputs": [
+          8
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 8 == x;\n Candidate.dfy(8,16):\n assume 8 == x && 5 == r;",
+        "diagnostic": "Candidate.dfy(11,2): Error: assertion might not hold\n   |\n11 |   assert r == (if x < (3) then (3) - x else x - (3)) + 1;\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7969999999997981,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7650000000001
+      }
+    },
+    {
+      "base_id": "TieredCharge1",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": 2,
+        "expected": 1,
+        "inputs": [
+          -10
+        ]
+      },
+      "family": "pricing",
+      "id": "formal-037",
+      "kind": "code",
+      "mismatch_count": 7,
+      "model_replay": {
+        "actual": 2,
+        "expected": 1,
+        "inputs": [
+          -4
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume -4 == x;\n Candidate.dfy(6,16):\n assume -4 == x && 2 == r;",
+        "diagnostic": "Candidate.dfy(10,2): Error: assertion might not hold\n   |\n10 |   assert r <= (if x < (-3) then 1 else 1 + x - (-3));\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.765999999999849,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7650000000001
+      }
+    },
+    {
+      "base_id": "TieredCharge1",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": 0,
+        "expected": 1,
+        "inputs": [
+          -3
+        ]
+      },
+      "family": "pricing",
+      "id": "formal-038",
+      "kind": "code",
+      "mismatch_count": 14,
+      "model_replay": {
+        "actual": 3,
+        "expected": 4,
+        "inputs": [
+          0
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 0 == x;\n Candidate.dfy(8,27):\n assume 0 == x && 3 == r;",
+        "diagnostic": "Candidate.dfy(11,2): Error: assertion might not hold\n   |\n11 |   assert r == (if x < (-3) then 1 else 1 + x - (-3));\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.765999999999849,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7650000000001
+      }
+    },
+    {
+      "base_id": "TieredCharge1",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "pricing",
+      "id": "formal-039",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 4,
+        "expected": 4,
+        "inputs": [
+          0
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 0 == x;\n Candidate.dfy(8,21):\n assume 0 == x && 4 == r;",
+        "diagnostic": "Candidate.dfy(10,2): Error: assertion might not hold\n   |\n10 |   assert r < (if x < (-3) then 1 else 1 + x - (-3));\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.765999999999849,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7650000000001
+      }
+    },
+    {
+      "base_id": "TieredCharge1",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "pricing",
+      "id": "formal-040",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 4,
+        "expected": 4,
+        "inputs": [
+          0
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 0 == x;\n Candidate.dfy(8,21):\n assume 0 == x && 4 == r;",
+        "diagnostic": "Candidate.dfy(11,2): Error: assertion might not hold\n   |\n11 |   assert r == (if x < (-3) then 1 else 1 + x - (-3)) + 1;\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7970000000000255,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.75
+      }
+    },
+    {
+      "base_id": "TieredCharge2",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": 3,
+        "expected": 2,
+        "inputs": [
+          -10
+        ]
+      },
+      "family": "pricing",
+      "id": "formal-041",
+      "kind": "code",
+      "mismatch_count": 10,
+      "model_replay": {
+        "actual": 3,
+        "expected": 2,
+        "inputs": [
+          -1
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume -1 == x;\n Candidate.dfy(6,16):\n assume -1 == x && 3 == r;",
+        "diagnostic": "Candidate.dfy(10,2): Error: assertion might not hold\n   |\n10 |   assert r <= (if x < (0) then 2 else 2 + x - (0));\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.8279999999999745,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.765999999999849
+      }
+    },
+    {
+      "base_id": "TieredCharge2",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": 1,
+        "expected": 2,
+        "inputs": [
+          0
+        ]
+      },
+      "family": "pricing",
+      "id": "formal-042",
+      "kind": "code",
+      "mismatch_count": 11,
+      "model_replay": {
+        "actual": 9,
+        "expected": 10,
+        "inputs": [
+          8
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 8 == x;\n Candidate.dfy(8,26):\n assume 8 == x && 9 == r;",
+        "diagnostic": "Candidate.dfy(11,2): Error: assertion might not hold\n   |\n11 |   assert r == (if x < (0) then 2 else 2 + x - (0));\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.8279999999999745,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.765999999999849
+      }
+    },
+    {
+      "base_id": "TieredCharge2",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "pricing",
+      "id": "formal-043",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 2,
+        "expected": 2,
+        "inputs": [
+          0
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 0 == x;\n Candidate.dfy(8,20):\n assume 0 == x && 2 == r;",
+        "diagnostic": "Candidate.dfy(10,2): Error: assertion might not hold\n   |\n10 |   assert r < (if x < (0) then 2 else 2 + x - (0));\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.8120000000001255,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.765999999999849
+      }
+    },
+    {
+      "base_id": "TieredCharge2",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "pricing",
+      "id": "formal-044",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 2,
+        "expected": 2,
+        "inputs": [
+          0
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 0 == x;\n Candidate.dfy(8,20):\n assume 0 == x && 2 == r;",
+        "diagnostic": "Candidate.dfy(11,2): Error: assertion might not hold\n   |\n11 |   assert r == (if x < (0) then 2 else 2 + x - (0)) + 1;\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7819999999999254,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7810000000001764
+      }
+    },
+    {
+      "base_id": "TieredCharge3",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": 4,
+        "expected": 3,
+        "inputs": [
+          -10
+        ]
+      },
+      "family": "pricing",
+      "id": "formal-045",
+      "kind": "code",
+      "mismatch_count": 14,
+      "model_replay": {
+        "actual": 4,
+        "expected": 3,
+        "inputs": [
+          3
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 3 == x;\n Candidate.dfy(6,16):\n assume 3 == x && 4 == r;",
+        "diagnostic": "Candidate.dfy(10,2): Error: assertion might not hold\n   |\n10 |   assert r <= (if x < (4) then 3 else 3 + x - (4));\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.8589999999999236,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.6720000000000255
+      }
+    },
+    {
+      "base_id": "TieredCharge3",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": 2,
+        "expected": 3,
+        "inputs": [
+          4
+        ]
+      },
+      "family": "pricing",
+      "id": "formal-046",
+      "kind": "code",
+      "mismatch_count": 7,
+      "model_replay": {
+        "actual": 2,
+        "expected": 3,
+        "inputs": [
+          4
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 4 == x;\n Candidate.dfy(8,26):\n assume 4 == x && 2 == r;",
+        "diagnostic": "Candidate.dfy(11,2): Error: assertion might not hold\n   |\n11 |   assert r == (if x < (4) then 3 else 3 + x - (4));\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.8279999999999745,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.6720000000000255
+      }
+    },
+    {
+      "base_id": "TieredCharge3",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "pricing",
+      "id": "formal-047",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 3,
+        "expected": 3,
+        "inputs": [
+          4
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 4 == x;\n Candidate.dfy(8,20):\n assume 4 == x && 3 == r;",
+        "diagnostic": "Candidate.dfy(10,2): Error: assertion might not hold\n   |\n10 |   assert r < (if x < (4) then 3 else 3 + x - (4));\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7960000000000491,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7190000000000509
+      }
+    },
+    {
+      "base_id": "TieredCharge3",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "pricing",
+      "id": "formal-048",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 3,
+        "expected": 3,
+        "inputs": [
+          4
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 21,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 4 == x;\n Candidate.dfy(8,20):\n assume 4 == x && 3 == r;",
+        "diagnostic": "Candidate.dfy(11,2): Error: assertion might not hold\n   |\n11 |   assert r == (if x < (4) then 3 else 3 + x - (4)) + 1;\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7970000000000255,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7809999999999491
+      }
+    },
+    {
+      "base_id": "ScaledMaximum1",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": -4,
+        "expected": -5,
+        "inputs": [
+          -5,
+          -5
+        ]
+      },
+      "family": "selection",
+      "id": "formal-049",
+      "kind": "code",
+      "mismatch_count": 66,
+      "model_replay": {
+        "actual": 1,
+        "expected": 0,
+        "inputs": [
+          0,
+          0
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 121,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 0 == x && 0 == y;\n Candidate.dfy(6,20):\n assume 0 == x && 0 == y && 1 == r;",
+        "diagnostic": "Candidate.dfy(10,2): Error: assertion might not hold\n   |\n10 |   assert r <= (if x >= y then 1 * x else 1 * y);\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7190000000000509,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.765999999999849
+      }
+    },
+    {
+      "base_id": "ScaledMaximum1",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": -5,
+        "expected": -4,
+        "inputs": [
+          -5,
+          -4
+        ]
+      },
+      "family": "selection",
+      "id": "formal-050",
+      "kind": "code",
+      "mismatch_count": 55,
+      "model_replay": {
+        "actual": 3,
+        "expected": 4,
+        "inputs": [
+          1,
+          4
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 121,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 1 == x && 4 == y;\n Candidate.dfy(8,20):\n assume 1 == x && 4 == y && 3 == r;",
+        "diagnostic": "Candidate.dfy(11,2): Error: assertion might not hold\n   |\n11 |   assert r == (if x >= y then 1 * x else 1 * y);\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.734000000000151,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.765999999999849
+      }
+    },
+    {
+      "base_id": "ScaledMaximum1",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "selection",
+      "id": "formal-051",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 4,
+        "expected": 4,
+        "inputs": [
+          3,
+          4
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 121,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 3 == x && 4 == y;\n Candidate.dfy(8,14):\n assume 3 == x && 4 == y && 4 == r;",
+        "diagnostic": "Candidate.dfy(10,2): Error: assertion might not hold\n   |\n10 |   assert r < (if x >= y then 1 * x else 1 * y);\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7349999999999,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7810000000001764
+      }
+    },
+    {
+      "base_id": "ScaledMaximum1",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "selection",
+      "id": "formal-052",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 4,
+        "expected": 4,
+        "inputs": [
+          3,
+          4
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 121,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 3 == x && 4 == y;\n Candidate.dfy(8,14):\n assume 3 == x && 4 == y && 4 == r;",
+        "diagnostic": "Candidate.dfy(11,2): Error: assertion might not hold\n   |\n11 |   assert r == (if x >= y then 1 * x else 1 * y) + 1;\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.8120000000001255,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7029999999999745
+      }
+    },
+    {
+      "base_id": "ScaledMaximum2",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": -9,
+        "expected": -10,
+        "inputs": [
+          -5,
+          -5
+        ]
+      },
+      "family": "selection",
+      "id": "formal-053",
+      "kind": "code",
+      "mismatch_count": 66,
+      "model_replay": {
+        "actual": 1,
+        "expected": 0,
+        "inputs": [
+          0,
+          0
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 121,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 0 == x && 0 == y;\n Candidate.dfy(6,20):\n assume 0 == x && 0 == y && 1 == r;",
+        "diagnostic": "Candidate.dfy(10,2): Error: assertion might not hold\n   |\n10 |   assert r <= (if x >= y then 2 * x else 2 * y);\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7809999999999491,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7660000000000764
+      }
+    },
+    {
+      "base_id": "ScaledMaximum2",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": -9,
+        "expected": -8,
+        "inputs": [
+          -5,
+          -4
+        ]
+      },
+      "family": "selection",
+      "id": "formal-054",
+      "kind": "code",
+      "mismatch_count": 55,
+      "model_replay": {
+        "actual": 9,
+        "expected": 10,
+        "inputs": [
+          4,
+          5
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 121,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 4 == x && 5 == y;\n Candidate.dfy(8,20):\n assume 4 == x && 5 == y && 9 == r;",
+        "diagnostic": "Candidate.dfy(11,2): Error: assertion might not hold\n   |\n11 |   assert r == (if x >= y then 2 * x else 2 * y);\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7809999999999491,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7660000000000764
+      }
+    },
+    {
+      "base_id": "ScaledMaximum2",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "selection",
+      "id": "formal-055",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 10,
+        "expected": 10,
+        "inputs": [
+          4,
+          5
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 121,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 4 == x && 5 == y;\n Candidate.dfy(8,14):\n assume 4 == x && 5 == y && 10 == r;",
+        "diagnostic": "Candidate.dfy(10,2): Error: assertion might not hold\n   |\n10 |   assert r < (if x >= y then 2 * x else 2 * y);\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7809999999999491,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7190000000000509
+      }
+    },
+    {
+      "base_id": "ScaledMaximum2",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "selection",
+      "id": "formal-056",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 10,
+        "expected": 10,
+        "inputs": [
+          4,
+          5
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 121,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 4 == x && 5 == y;\n Candidate.dfy(8,14):\n assume 4 == x && 5 == y && 10 == r;",
+        "diagnostic": "Candidate.dfy(11,2): Error: assertion might not hold\n   |\n11 |   assert r == (if x >= y then 2 * x else 2 * y) + 1;\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.8279999999999745,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7349999999999
+      }
+    },
+    {
+      "base_id": "ScaledMaximum3",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": -14,
+        "expected": -15,
+        "inputs": [
+          -5,
+          -5
+        ]
+      },
+      "family": "selection",
+      "id": "formal-057",
+      "kind": "code",
+      "mismatch_count": 66,
+      "model_replay": {
+        "actual": 1,
+        "expected": 0,
+        "inputs": [
+          0,
+          0
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 121,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 0 == x && 0 == y;\n Candidate.dfy(6,20):\n assume 0 == x && 0 == y && 1 == r;",
+        "diagnostic": "Candidate.dfy(10,2): Error: assertion might not hold\n   |\n10 |   assert r <= (if x >= y then 3 * x else 3 * y);\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7809999999999491,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7809999999999491
+      }
+    },
+    {
+      "base_id": "ScaledMaximum3",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": -13,
+        "expected": -12,
+        "inputs": [
+          -5,
+          -4
+        ]
+      },
+      "family": "selection",
+      "id": "formal-058",
+      "kind": "code",
+      "mismatch_count": 55,
+      "model_replay": {
+        "actual": 14,
+        "expected": 15,
+        "inputs": [
+          4,
+          5
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 121,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 4 == x && 5 == y;\n Candidate.dfy(8,20):\n assume 4 == x && 5 == y && 14 == r;",
+        "diagnostic": "Candidate.dfy(11,2): Error: assertion might not hold\n   |\n11 |   assert r == (if x >= y then 3 * x else 3 * y);\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7809999999999491,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.765999999999849
+      }
+    },
+    {
+      "base_id": "ScaledMaximum3",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "selection",
+      "id": "formal-059",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 15,
+        "expected": 15,
+        "inputs": [
+          4,
+          5
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 121,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 4 == x && 5 == y;\n Candidate.dfy(8,14):\n assume 4 == x && 5 == y && 15 == r;",
+        "diagnostic": "Candidate.dfy(10,2): Error: assertion might not hold\n   |\n10 |   assert r < (if x >= y then 3 * x else 3 * y);\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.765999999999849,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7650000000001
+      }
+    },
+    {
+      "base_id": "ScaledMaximum3",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "selection",
+      "id": "formal-060",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 15,
+        "expected": 15,
+        "inputs": [
+          4,
+          5
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 121,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Candidate.dfy(4,0): initial state:\n assume 4 == x && 5 == y;\n Candidate.dfy(8,14):\n assume 4 == x && 5 == y && 15 == r;",
+        "diagnostic": "Candidate.dfy(11,2): Error: assertion might not hold\n   |\n11 |   assert r == (if x >= y then 3 * x else 3 * y) + 1;\n   |   ^^^^^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.8599999999999,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7030000000002019
+      }
+    },
+    {
+      "base_id": "Advance1",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": 5,
+        "expected": 4,
+        "inputs": [
+          1
+        ]
+      },
+      "family": "linear",
+      "id": "formal-061",
+      "kind": "code",
+      "mismatch_count": 12,
+      "model_replay": {
+        "actual": 41,
+        "expected": 31,
+        "inputs": [
+          10
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 10 == n;\n Candidate.dfy(5,12):\n assume 10 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 10 == n && 1 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 10 == n && 1 == r && 0 == i;\n Candidate.dfy(12,22):\n assume counterexampleLoopGuard0 ==> 10 == n && 5 == r && 0 == i;\n Candidate.dfy(13,14):\n assume counterexampleLoopGuard0 ==> 10 == n && 5 == r && 1 == i;",
+        "diagnostic": "Candidate.dfy(9,16): Error: this invariant could not be proved to be maintained by the loop\n Related message: loop invariant violation\n  |\n9 |     invariant r == 1 + (3) * i\n  |                 ^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.8129999999998745,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.8279999999999745
+      }
+    },
+    {
+      "base_id": "Advance1",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": 2,
+        "expected": 1,
+        "inputs": [
+          0
+        ]
+      },
+      "family": "linear",
+      "id": "formal-062",
+      "kind": "code",
+      "mismatch_count": 13,
+      "model_replay": {
+        "actual": 32,
+        "expected": 31,
+        "inputs": [
+          10
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 10 == n;\n Candidate.dfy(5,12):\n assume 10 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 10 == n && 1 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 10 == n && 10 == i && 31 == r;\n Candidate.dfy(15,12):\n assume counterexampleLoopGuard0 ==> 10 == n && 10 == i && 32 == r;",
+        "diagnostic": "Candidate.dfy(4,0): Error: a postcondition could not be proved on this return path\n  |\n4 | {\n  | ^\n\nCandidate.dfy(3,12): Related location: this is the postcondition that could not be proved\n  |\n3 |   ensures r == 1 + (3) * n\n  |             ^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.765999999999849,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.8279999999999745
+      }
+    },
+    {
+      "base_id": "Advance1",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "linear",
+      "id": "formal-063",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 19,
+        "expected": 19,
+        "inputs": [
+          6
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 6 == n;\n Candidate.dfy(5,12):\n assume 6 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 6 == n && 1 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 6 == n && 16 == r && 5 == i;\n Candidate.dfy(12,16):\n assume counterexampleLoopGuard0 ==> 6 == n && 19 == r && 5 == i;\n Candidate.dfy(13,14):\n assume counterexampleLoopGuard0 ==> 6 == n && 6 == i && 19 == r;",
+        "diagnostic": "Candidate.dfy(8,21): Error: this invariant could not be proved to be maintained by the loop\n Related message: loop invariant violation\n  |\n8 |     invariant 0 <= i < n\n  |                      ^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.8120000000001255,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7970000000000255
+      }
+    },
+    {
+      "base_id": "Advance1",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "linear",
+      "id": "formal-064",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 31,
+        "expected": 31,
+        "inputs": [
+          10
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 10 == n;\n Candidate.dfy(5,12):\n assume 10 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 10 == n && 1 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 10 == n && 10 == i && 32 == r;\n Candidate.dfy(15,8):\n assume counterexampleLoopGuard0 ==> 10 == n && 10 == i && 32 == r;",
+        "diagnostic": "Candidate.dfy(4,0): Error: a postcondition could not be proved on this return path\n  |\n4 | {\n  | ^\n\nCandidate.dfy(3,12): Related location: this is the postcondition that could not be proved\n  |\n3 |   ensures r == 1 + (3) * n\n  |             ^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.8119999999998981,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7349999999999
+      }
+    },
+    {
+      "base_id": "Advance2",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": 8,
+        "expected": 7,
+        "inputs": [
+          1
+        ]
+      },
+      "family": "linear",
+      "id": "formal-065",
+      "kind": "code",
+      "mismatch_count": 12,
+      "model_replay": {
+        "actual": 56,
+        "expected": 47,
+        "inputs": [
+          9
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 9 == n;\n Candidate.dfy(5,12):\n assume 9 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 9 == n && 2 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 9 == n && 42 == r && 8 == i;\n Candidate.dfy(12,22):\n assume counterexampleLoopGuard0 ==> 9 == n && 48 == r && 8 == i;\n Candidate.dfy(13,14):\n assume counterexampleLoopGuard0 ==> 9 == n && 9 == i && 48 == r;",
+        "diagnostic": "Candidate.dfy(9,16): Error: this invariant could not be proved to be maintained by the loop\n Related message: loop invariant violation\n  |\n9 |     invariant r == 2 + (5) * i\n  |                 ^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7970000000000255,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7819999999999254
+      }
+    },
+    {
+      "base_id": "Advance2",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": 3,
+        "expected": 2,
+        "inputs": [
+          0
+        ]
+      },
+      "family": "linear",
+      "id": "formal-066",
+      "kind": "code",
+      "mismatch_count": 13,
+      "model_replay": {
+        "actual": 53,
+        "expected": 52,
+        "inputs": [
+          10
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 10 == n;\n Candidate.dfy(5,12):\n assume 10 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 10 == n && 2 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 10 == n && 10 == i && 52 == r;\n Candidate.dfy(15,12):\n assume counterexampleLoopGuard0 ==> 10 == n && 10 == i && 53 == r;",
+        "diagnostic": "Candidate.dfy(4,0): Error: a postcondition could not be proved on this return path\n  |\n4 | {\n  | ^\n\nCandidate.dfy(3,12): Related location: this is the postcondition that could not be proved\n  |\n3 |   ensures r == 2 + (5) * n\n  |             ^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7970000000000255,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7660000000000764
+      }
+    },
+    {
+      "base_id": "Advance2",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "linear",
+      "id": "formal-067",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 62,
+        "expected": 62,
+        "inputs": [
+          12
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 12 == n;\n Candidate.dfy(5,12):\n assume 12 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 12 == n && 2 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 12 == n && 57 == r && 11 == i;\n Candidate.dfy(12,16):\n assume counterexampleLoopGuard0 ==> 12 == n && 62 == r && 11 == i;\n Candidate.dfy(13,14):\n assume counterexampleLoopGuard0 ==> 12 == n && 12 == i && 62 == r;",
+        "diagnostic": "Candidate.dfy(8,21): Error: this invariant could not be proved to be maintained by the loop\n Related message: loop invariant violation\n  |\n8 |     invariant 0 <= i < n\n  |                      ^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7970000000000255,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7660000000000764
+      }
+    },
+    {
+      "base_id": "Advance2",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "linear",
+      "id": "formal-068",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 52,
+        "expected": 52,
+        "inputs": [
+          10
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 10 == n;\n Candidate.dfy(5,12):\n assume 10 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 10 == n && 2 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 10 == n && 10 == i && 53 == r;\n Candidate.dfy(15,8):\n assume counterexampleLoopGuard0 ==> 10 == n && 10 == i && 53 == r;",
+        "diagnostic": "Candidate.dfy(4,0): Error: a postcondition could not be proved on this return path\n  |\n4 | {\n  | ^\n\nCandidate.dfy(3,12): Related location: this is the postcondition that could not be proved\n  |\n3 |   ensures r == 2 + (5) * n\n  |             ^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.8120000000001255,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7349999999999
+      }
+    },
+    {
+      "base_id": "Advance3",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": 2,
+        "expected": 1,
+        "inputs": [
+          1
+        ]
+      },
+      "family": "linear",
+      "id": "formal-069",
+      "kind": "code",
+      "mismatch_count": 12,
+      "model_replay": {
+        "actual": 1,
+        "expected": -1,
+        "inputs": [
+          2
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 2 == n;\n Candidate.dfy(5,12):\n assume 2 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 2 == n && 3 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 2 == n && 1 == r && 1 == i;\n Candidate.dfy(12,23):\n assume counterexampleLoopGuard0 ==> 2 == n && 0 == r && 1 == i;\n Candidate.dfy(13,14):\n assume counterexampleLoopGuard0 ==> 2 == n && 2 == i && 0 == r;",
+        "diagnostic": "Candidate.dfy(9,16): Error: this invariant could not be proved to be maintained by the loop\n Related message: loop invariant violation\n  |\n9 |     invariant r == 3 + (-2) * i\n  |                 ^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.8279999999999745,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7810000000001764
+      }
+    },
+    {
+      "base_id": "Advance3",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": 4,
+        "expected": 3,
+        "inputs": [
+          0
+        ]
+      },
+      "family": "linear",
+      "id": "formal-070",
+      "kind": "code",
+      "mismatch_count": 13,
+      "model_replay": {
+        "actual": -16,
+        "expected": -17,
+        "inputs": [
+          10
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 10 == n;\n Candidate.dfy(5,12):\n assume 10 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 10 == n && 3 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 10 == n && 10 == i && -17 == r;\n Candidate.dfy(15,12):\n assume counterexampleLoopGuard0 ==> 10 == n && 10 == i && -16 == r;",
+        "diagnostic": "Candidate.dfy(4,0): Error: a postcondition could not be proved on this return path\n  |\n4 | {\n  | ^\n\nCandidate.dfy(3,12): Related location: this is the postcondition that could not be proved\n  |\n3 |   ensures r == 3 + (-2) * n\n  |             ^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.8279999999999745,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7810000000001764
+      }
+    },
+    {
+      "base_id": "Advance3",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "linear",
+      "id": "formal-071",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": -21,
+        "expected": -21,
+        "inputs": [
+          12
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 12 == n;\n Candidate.dfy(5,12):\n assume 12 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 12 == n && 3 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 12 == n && -19 == r && 11 == i;\n Candidate.dfy(12,17):\n assume counterexampleLoopGuard0 ==> 12 == n && -21 == r && 11 == i;\n Candidate.dfy(13,14):\n assume counterexampleLoopGuard0 ==> 12 == n && 12 == i && -21 == r;",
+        "diagnostic": "Candidate.dfy(8,21): Error: this invariant could not be proved to be maintained by the loop\n Related message: loop invariant violation\n  |\n8 |     invariant 0 <= i < n\n  |                      ^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.8279999999999745,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7810000000001764
+      }
+    },
+    {
+      "base_id": "Advance3",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "linear",
+      "id": "formal-072",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": -17,
+        "expected": -17,
+        "inputs": [
+          10
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 10 == n;\n Candidate.dfy(5,12):\n assume 10 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 10 == n && 3 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 10 == n && 10 == i && -16 == r;\n Candidate.dfy(15,8):\n assume counterexampleLoopGuard0 ==> 10 == n && 10 == i && -16 == r;",
+        "diagnostic": "Candidate.dfy(4,0): Error: a postcondition could not be proved on this return path\n  |\n4 | {\n  | ^\n\nCandidate.dfy(3,12): Related location: this is the postcondition that could not be proved\n  |\n3 |   ensures r == 3 + (-2) * n\n  |             ^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.8119999999998981,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7970000000000255
+      }
+    },
+    {
+      "base_id": "OddSum1",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": 2,
+        "expected": 1,
+        "inputs": [
+          1
+        ]
+      },
+      "family": "square",
+      "id": "formal-073",
+      "kind": "code",
+      "mismatch_count": 12,
+      "model_replay": {
+        "actual": 6,
+        "expected": 4,
+        "inputs": [
+          2
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 2 == n;\n Candidate.dfy(5,12):\n assume 2 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 2 == n && 0 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 2 == n && 1 == r && 1 == i;\n Candidate.dfy(12,28):\n assume counterexampleLoopGuard0 ==> 2 == n && 5 == r && 1 == i;\n Candidate.dfy(13,14):\n assume counterexampleLoopGuard0 ==> 2 == n && 2 == i && 5 == r;",
+        "diagnostic": "Candidate.dfy(9,16): Error: this invariant could not be proved to be maintained by the loop\n Related message: loop invariant violation\n  |\n9 |     invariant r == i * i + 0 * i\n  |                 ^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.8129999999998745,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7810000000001764
+      }
+    },
+    {
+      "base_id": "OddSum1",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": 1,
+        "expected": 0,
+        "inputs": [
+          0
+        ]
+      },
+      "family": "square",
+      "id": "formal-074",
+      "kind": "code",
+      "mismatch_count": 13,
+      "model_replay": {
+        "actual": 101,
+        "expected": 100,
+        "inputs": [
+          10
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 10 == n;\n Candidate.dfy(5,12):\n assume 10 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 10 == n && 0 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 10 == n && 10 == i && 100 == r;\n Candidate.dfy(15,12):\n assume counterexampleLoopGuard0 ==> 10 == n && 10 == i && 101 == r;",
+        "diagnostic": "Candidate.dfy(4,0): Error: a postcondition could not be proved on this return path\n  |\n4 | {\n  | ^\n\nCandidate.dfy(3,12): Related location: this is the postcondition that could not be proved\n  |\n3 |   ensures r == n * n + 0 * n\n  |             ^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.8120000000001255,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7970000000000255
+      }
+    },
+    {
+      "base_id": "OddSum1",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "square",
+      "id": "formal-075",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 144,
+        "expected": 144,
+        "inputs": [
+          12
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 12 == n;\n Candidate.dfy(5,12):\n assume 12 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 12 == n && 0 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 12 == n && 121 == r && 11 == i;\n Candidate.dfy(12,22):\n assume counterexampleLoopGuard0 ==> 12 == n && 144 == r && 11 == i;\n Candidate.dfy(13,14):\n assume counterexampleLoopGuard0 ==> 12 == n && 12 == i && 144 == r;",
+        "diagnostic": "Candidate.dfy(8,21): Error: this invariant could not be proved to be maintained by the loop\n Related message: loop invariant violation\n  |\n8 |     invariant 0 <= i < n\n  |                      ^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7960000000000491,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7970000000000255
+      }
+    },
+    {
+      "base_id": "OddSum1",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "square",
+      "id": "formal-076",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 100,
+        "expected": 100,
+        "inputs": [
+          10
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 10 == n;\n Candidate.dfy(5,12):\n assume 10 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 10 == n && 0 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 10 == n && 10 == i && 101 == r;\n Candidate.dfy(15,8):\n assume counterexampleLoopGuard0 ==> 10 == n && 10 == i && 101 == r;",
+        "diagnostic": "Candidate.dfy(4,0): Error: a postcondition could not be proved on this return path\n  |\n4 | {\n  | ^\n\nCandidate.dfy(3,12): Related location: this is the postcondition that could not be proved\n  |\n3 |   ensures r == n * n + 0 * n\n  |             ^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.8120000000001255,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7660000000000764
+      }
+    },
+    {
+      "base_id": "OddSum2",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": 6,
+        "expected": 5,
+        "inputs": [
+          1
+        ]
+      },
+      "family": "square",
+      "id": "formal-077",
+      "kind": "code",
+      "mismatch_count": 12,
+      "model_replay": {
+        "actual": 204,
+        "expected": 192,
+        "inputs": [
+          12
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 12 == n;\n Candidate.dfy(5,12):\n assume 12 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 12 == n && 0 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 12 == n && 165 == r && 11 == i;\n Candidate.dfy(12,28):\n assume counterexampleLoopGuard0 ==> 12 == n && 193 == r && 11 == i;\n Candidate.dfy(13,14):\n assume counterexampleLoopGuard0 ==> 12 == n && 12 == i && 193 == r;",
+        "diagnostic": "Candidate.dfy(9,16): Error: this invariant could not be proved to be maintained by the loop\n Related message: loop invariant violation\n  |\n9 |     invariant r == i * i + 4 * i\n  |                 ^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.8130000000001019,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7969999999997981
+      }
+    },
+    {
+      "base_id": "OddSum2",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": 1,
+        "expected": 0,
+        "inputs": [
+          0
+        ]
+      },
+      "family": "square",
+      "id": "formal-078",
+      "kind": "code",
+      "mismatch_count": 13,
+      "model_replay": {
+        "actual": 141,
+        "expected": 140,
+        "inputs": [
+          10
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 10 == n;\n Candidate.dfy(5,12):\n assume 10 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 10 == n && 0 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 10 == n && 10 == i && 140 == r;\n Candidate.dfy(15,12):\n assume counterexampleLoopGuard0 ==> 10 == n && 10 == i && 141 == r;",
+        "diagnostic": "Candidate.dfy(4,0): Error: a postcondition could not be proved on this return path\n  |\n4 | {\n  | ^\n\nCandidate.dfy(3,12): Related location: this is the postcondition that could not be proved\n  |\n3 |   ensures r == n * n + 4 * n\n  |             ^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7970000000000255,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7809999999999491
+      }
+    },
+    {
+      "base_id": "OddSum2",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "square",
+      "id": "formal-079",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 192,
+        "expected": 192,
+        "inputs": [
+          12
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 12 == n;\n Candidate.dfy(5,12):\n assume 12 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 12 == n && 0 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 12 == n && 165 == r && 11 == i;\n Candidate.dfy(12,22):\n assume counterexampleLoopGuard0 ==> 12 == n && 192 == r && 11 == i;\n Candidate.dfy(13,14):\n assume counterexampleLoopGuard0 ==> 12 == n && 12 == i && 192 == r;",
+        "diagnostic": "Candidate.dfy(8,21): Error: this invariant could not be proved to be maintained by the loop\n Related message: loop invariant violation\n  |\n8 |     invariant 0 <= i < n\n  |                      ^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7970000000000255,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7809999999999491
+      }
+    },
+    {
+      "base_id": "OddSum2",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "square",
+      "id": "formal-080",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 140,
+        "expected": 140,
+        "inputs": [
+          10
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 10 == n;\n Candidate.dfy(5,12):\n assume 10 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 10 == n && 0 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 10 == n && 10 == i && 141 == r;\n Candidate.dfy(15,8):\n assume counterexampleLoopGuard0 ==> 10 == n && 10 == i && 141 == r;",
+        "diagnostic": "Candidate.dfy(4,0): Error: a postcondition could not be proved on this return path\n  |\n4 | {\n  | ^\n\nCandidate.dfy(3,12): Related location: this is the postcondition that could not be proved\n  |\n3 |   ensures r == n * n + 4 * n\n  |             ^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7970000000000255,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7190000000000509
+      }
+    },
+    {
+      "base_id": "OddSum3",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": 10,
+        "expected": 9,
+        "inputs": [
+          1
+        ]
+      },
+      "family": "square",
+      "id": "formal-081",
+      "kind": "code",
+      "mismatch_count": 12,
+      "model_replay": {
+        "actual": 252,
+        "expected": 240,
+        "inputs": [
+          12
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 12 == n;\n Candidate.dfy(5,12):\n assume 12 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 12 == n && 0 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 12 == n && 209 == r && 11 == i;\n Candidate.dfy(12,28):\n assume counterexampleLoopGuard0 ==> 12 == n && 241 == r && 11 == i;\n Candidate.dfy(13,14):\n assume counterexampleLoopGuard0 ==> 12 == n && 12 == i && 241 == r;",
+        "diagnostic": "Candidate.dfy(9,16): Error: this invariant could not be proved to be maintained by the loop\n Related message: loop invariant violation\n  |\n9 |     invariant r == i * i + 8 * i\n  |                 ^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.8279999999999745,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7650000000001
+      }
+    },
+    {
+      "base_id": "OddSum3",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": 1,
+        "expected": 0,
+        "inputs": [
+          0
+        ]
+      },
+      "family": "square",
+      "id": "formal-082",
+      "kind": "code",
+      "mismatch_count": 13,
+      "model_replay": {
+        "actual": 181,
+        "expected": 180,
+        "inputs": [
+          10
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 10 == n;\n Candidate.dfy(5,12):\n assume 10 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 10 == n && 0 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 10 == n && 10 == i && 180 == r;\n Candidate.dfy(15,12):\n assume counterexampleLoopGuard0 ==> 10 == n && 10 == i && 181 == r;",
+        "diagnostic": "Candidate.dfy(4,0): Error: a postcondition could not be proved on this return path\n  |\n4 | {\n  | ^\n\nCandidate.dfy(3,12): Related location: this is the postcondition that could not be proved\n  |\n3 |   ensures r == n * n + 8 * n\n  |             ^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.8130000000001019,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7339999999999236
+      }
+    },
+    {
+      "base_id": "OddSum3",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "square",
+      "id": "formal-083",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 240,
+        "expected": 240,
+        "inputs": [
+          12
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 12 == n;\n Candidate.dfy(5,12):\n assume 12 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 12 == n && 0 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 12 == n && 209 == r && 11 == i;\n Candidate.dfy(12,22):\n assume counterexampleLoopGuard0 ==> 12 == n && 240 == r && 11 == i;\n Candidate.dfy(13,14):\n assume counterexampleLoopGuard0 ==> 12 == n && 12 == i && 240 == r;",
+        "diagnostic": "Candidate.dfy(8,21): Error: this invariant could not be proved to be maintained by the loop\n Related message: loop invariant violation\n  |\n8 |     invariant 0 <= i < n\n  |                      ^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.7819999999999254,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.75
+      }
+    },
+    {
+      "base_id": "OddSum3",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "square",
+      "id": "formal-084",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 180,
+        "expected": 180,
+        "inputs": [
+          10
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 10 == n;\n Candidate.dfy(5,12):\n assume 10 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 10 == n && 0 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 10 == n && 10 == i && 181 == r;\n Candidate.dfy(15,8):\n assume counterexampleLoopGuard0 ==> 10 == n && 10 == i && 181 == r;",
+        "diagnostic": "Candidate.dfy(4,0): Error: a postcondition could not be proved on this return path\n  |\n4 | {\n  | ^\n\nCandidate.dfy(3,12): Related location: this is the postcondition that could not be proved\n  |\n3 |   ensures r == n * n + 8 * n\n  |             ^^\n\n\nDafny program verifier finished with 0 verified, 1 error",
+        "extract_seconds": 0.8280000000002019,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.75
+      }
+    },
+    {
+      "base_id": "ShiftedSum1",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": 3,
+        "expected": 2,
+        "inputs": [
+          1
+        ]
+      },
+      "family": "triangular",
+      "id": "formal-085",
+      "kind": "code",
+      "mismatch_count": 12,
+      "model_replay": {
+        "actual": 42,
+        "expected": 35,
+        "inputs": [
+          7
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 7 == n;\n Candidate.dfy(5,12):\n assume 7 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 7 == n && 0 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 7 == n && 2 == r && 1 == i;\n Candidate.dfy(12,24):\n assume counterexampleLoopGuard0 ==> 7 == n && 6 == r && 1 == i;\n Candidate.dfy(13,14):\n assume counterexampleLoopGuard0 ==> 7 == n && 6 == r && 2 == i;",
+        "diagnostic": "Candidate.dfy(9,16): Error: this invariant could not be proved to be maintained by the loop\n Related message: loop invariant violation\n  |\n9 |     invariant r == i * (i + 1) / 2 + 1 * i\n  |                 ^^\n\n\nDafny program verifier finished with 1 verified, 1 error",
+        "extract_seconds": 0.8440000000000509,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.8279999999999745
+      }
+    },
+    {
+      "base_id": "ShiftedSum1",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": 1,
+        "expected": 0,
+        "inputs": [
+          0
+        ]
+      },
+      "family": "triangular",
+      "id": "formal-086",
+      "kind": "code",
+      "mismatch_count": 13,
+      "model_replay": {
+        "actual": 78,
+        "expected": 77,
+        "inputs": [
+          11
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 11 == n;\n Candidate.dfy(5,12):\n assume 11 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 11 == n && 0 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 11 == n && 11 == i && 77 == r;\n Candidate.dfy(15,12):\n assume counterexampleLoopGuard0 ==> 11 == n && 11 == i && 78 == r;",
+        "diagnostic": "Candidate.dfy(4,0): Error: a postcondition could not be proved on this return path\n  |\n4 | {\n  | ^\n\nCandidate.dfy(3,12): Related location: this is the postcondition that could not be proved\n  |\n3 |   ensures r == n * (n + 1) / 2 + 1 * n\n  |             ^^\n\n\nDafny program verifier finished with 1 verified, 1 error",
+        "extract_seconds": 0.7970000000000255,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.8119999999998981
+      }
+    },
+    {
+      "base_id": "ShiftedSum1",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "triangular",
+      "id": "formal-087",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 2,
+        "expected": 2,
+        "inputs": [
+          1
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 1 == n;\n Candidate.dfy(5,12):\n assume 1 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 1 == n && 0 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 1 == n && 0 == r && 0 == i;\n Candidate.dfy(12,18):\n assume counterexampleLoopGuard0 ==> 1 == n && 2 == r && 0 == i;\n Candidate.dfy(13,14):\n assume counterexampleLoopGuard0 ==> 1 == n && 1 == i && 2 == r;",
+        "diagnostic": "Candidate.dfy(8,21): Error: this invariant could not be proved to be maintained by the loop\n Related message: loop invariant violation\n  |\n8 |     invariant 0 <= i < n\n  |                      ^\n\n\nDafny program verifier finished with 1 verified, 1 error",
+        "extract_seconds": 0.8279999999999745,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7349999999999
+      }
+    },
+    {
+      "base_id": "ShiftedSum1",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "triangular",
+      "id": "formal-088",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 0,
+        "expected": 0,
+        "inputs": [
+          0
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 0 == n;\n Candidate.dfy(5,12):\n assume 0 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 0 == n && 0 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 0 == n && 0 == i && 1 == r;\n Candidate.dfy(15,8):\n assume counterexampleLoopGuard0 ==> 0 == n && 0 == i && 1 == r;",
+        "diagnostic": "Candidate.dfy(4,0): Error: a postcondition could not be proved on this return path\n  |\n4 | {\n  | ^\n\nCandidate.dfy(3,12): Related location: this is the postcondition that could not be proved\n  |\n3 |   ensures r == n * (n + 1) / 2 + 1 * n\n  |             ^^\n\n\nDafny program verifier finished with 1 verified, 1 error",
+        "extract_seconds": 0.8129999999998745,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7650000000001
+      }
+    },
+    {
+      "base_id": "ShiftedSum2",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": 4,
+        "expected": 3,
+        "inputs": [
+          1
+        ]
+      },
+      "family": "triangular",
+      "id": "formal-089",
+      "kind": "code",
+      "mismatch_count": 12,
+      "model_replay": {
+        "actual": 30,
+        "expected": 25,
+        "inputs": [
+          5
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 5 == n;\n Candidate.dfy(5,12):\n assume 5 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 5 == n && 0 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 5 == n && 12 == r && 3 == i;\n Candidate.dfy(12,24):\n assume counterexampleLoopGuard0 ==> 5 == n && 19 == r && 3 == i;\n Candidate.dfy(13,14):\n assume counterexampleLoopGuard0 ==> 5 == n && 19 == r && 4 == i;",
+        "diagnostic": "Candidate.dfy(9,16): Error: this invariant could not be proved to be maintained by the loop\n Related message: loop invariant violation\n  |\n9 |     invariant r == i * (i + 1) / 2 + 2 * i\n  |                 ^^\n\n\nDafny program verifier finished with 1 verified, 1 error",
+        "extract_seconds": 0.8119999999998981,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7349999999999
+      }
+    },
+    {
+      "base_id": "ShiftedSum2",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": 1,
+        "expected": 0,
+        "inputs": [
+          0
+        ]
+      },
+      "family": "triangular",
+      "id": "formal-090",
+      "kind": "code",
+      "mismatch_count": 13,
+      "model_replay": {
+        "actual": 76,
+        "expected": 75,
+        "inputs": [
+          10
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 10 == n;\n Candidate.dfy(5,12):\n assume 10 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 10 == n && 0 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 10 == n && 10 == i && 75 == r;\n Candidate.dfy(15,12):\n assume counterexampleLoopGuard0 ==> 10 == n && 10 == i && 76 == r;",
+        "diagnostic": "Candidate.dfy(4,0): Error: a postcondition could not be proved on this return path\n  |\n4 | {\n  | ^\n\nCandidate.dfy(3,12): Related location: this is the postcondition that could not be proved\n  |\n3 |   ensures r == n * (n + 1) / 2 + 2 * n\n  |             ^^\n\n\nDafny program verifier finished with 1 verified, 1 error",
+        "extract_seconds": 0.8119999999998981,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7349999999999
+      }
+    },
+    {
+      "base_id": "ShiftedSum2",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "triangular",
+      "id": "formal-091",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 3,
+        "expected": 3,
+        "inputs": [
+          1
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 1 == n;\n Candidate.dfy(5,12):\n assume 1 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 1 == n && 0 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 1 == n && 0 == r && 0 == i;\n Candidate.dfy(12,18):\n assume counterexampleLoopGuard0 ==> 1 == n && 3 == r && 0 == i;\n Candidate.dfy(13,14):\n assume counterexampleLoopGuard0 ==> 1 == n && 1 == i && 3 == r;",
+        "diagnostic": "Candidate.dfy(8,21): Error: this invariant could not be proved to be maintained by the loop\n Related message: loop invariant violation\n  |\n8 |     invariant 0 <= i < n\n  |                      ^\n\n\nDafny program verifier finished with 1 verified, 1 error",
+        "extract_seconds": 0.8119999999998981,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7349999999999
+      }
+    },
+    {
+      "base_id": "ShiftedSum2",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "triangular",
+      "id": "formal-092",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 0,
+        "expected": 0,
+        "inputs": [
+          0
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 0 == n;\n Candidate.dfy(5,12):\n assume 0 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 0 == n && 0 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 0 == n && 0 == i && 1 == r;\n Candidate.dfy(15,8):\n assume counterexampleLoopGuard0 ==> 0 == n && 0 == i && 1 == r;",
+        "diagnostic": "Candidate.dfy(4,0): Error: a postcondition could not be proved on this return path\n  |\n4 | {\n  | ^\n\nCandidate.dfy(3,12): Related location: this is the postcondition that could not be proved\n  |\n3 |   ensures r == n * (n + 1) / 2 + 2 * n\n  |             ^^\n\n\nDafny program verifier finished with 1 verified, 1 error",
+        "extract_seconds": 0.8120000000001255,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7809999999999491
+      }
+    },
+    {
+      "base_id": "ShiftedSum3",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": 7,
+        "expected": 6,
+        "inputs": [
+          1
+        ]
+      },
+      "family": "triangular",
+      "id": "formal-093",
+      "kind": "code",
+      "mismatch_count": 12,
+      "model_replay": {
+        "actual": 24,
+        "expected": 21,
+        "inputs": [
+          3
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 3 == n;\n Candidate.dfy(5,12):\n assume 3 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 3 == n && 0 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 3 == n && 13 == r && 2 == i;\n Candidate.dfy(12,24):\n assume counterexampleLoopGuard0 ==> 3 == n && 22 == r && 2 == i;\n Candidate.dfy(13,14):\n assume counterexampleLoopGuard0 ==> 3 == n && 3 == i && 22 == r;",
+        "diagnostic": "Candidate.dfy(9,16): Error: this invariant could not be proved to be maintained by the loop\n Related message: loop invariant violation\n  |\n9 |     invariant r == i * (i + 1) / 2 + 5 * i\n  |                 ^^\n\n\nDafny program verifier finished with 1 verified, 1 error",
+        "extract_seconds": 0.7809999999999491,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7970000000000255
+      }
+    },
+    {
+      "base_id": "ShiftedSum3",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": 1,
+        "expected": 0,
+        "inputs": [
+          0
+        ]
+      },
+      "family": "triangular",
+      "id": "formal-094",
+      "kind": "code",
+      "mismatch_count": 13,
+      "model_replay": {
+        "actual": 52,
+        "expected": 51,
+        "inputs": [
+          6
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 6 == n;\n Candidate.dfy(5,12):\n assume 6 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 6 == n && 0 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 6 == n && 6 == i && 51 == r;\n Candidate.dfy(15,12):\n assume counterexampleLoopGuard0 ==> 6 == n && 6 == i && 52 == r;",
+        "diagnostic": "Candidate.dfy(4,0): Error: a postcondition could not be proved on this return path\n  |\n4 | {\n  | ^\n\nCandidate.dfy(3,12): Related location: this is the postcondition that could not be proved\n  |\n3 |   ensures r == n * (n + 1) / 2 + 5 * n\n  |             ^^\n\n\nDafny program verifier finished with 1 verified, 1 error",
+        "extract_seconds": 0.7809999999999491,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7970000000000255
+      }
+    },
+    {
+      "base_id": "ShiftedSum3",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "triangular",
+      "id": "formal-095",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 6,
+        "expected": 6,
+        "inputs": [
+          1
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 1 == n;\n Candidate.dfy(5,12):\n assume 1 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 1 == n && 0 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 1 == n && 0 == r && 0 == i;\n Candidate.dfy(12,18):\n assume counterexampleLoopGuard0 ==> 1 == n && 6 == r && 0 == i;\n Candidate.dfy(13,14):\n assume counterexampleLoopGuard0 ==> 1 == n && 1 == i && 6 == r;",
+        "diagnostic": "Candidate.dfy(8,21): Error: this invariant could not be proved to be maintained by the loop\n Related message: loop invariant violation\n  |\n8 |     invariant 0 <= i < n\n  |                      ^\n\n\nDafny program verifier finished with 1 verified, 1 error",
+        "extract_seconds": 0.7809999999999491,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7970000000000255
+      }
+    },
+    {
+      "base_id": "ShiftedSum3",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "triangular",
+      "id": "formal-096",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 0,
+        "expected": 0,
+        "inputs": [
+          0
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 0 == n;\n Candidate.dfy(5,12):\n assume 0 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 0 == n && 0 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 0 == n && 0 == i && 1 == r;\n Candidate.dfy(15,8):\n assume counterexampleLoopGuard0 ==> 0 == n && 0 == i && 1 == r;",
+        "diagnostic": "Candidate.dfy(4,0): Error: a postcondition could not be proved on this return path\n  |\n4 | {\n  | ^\n\nCandidate.dfy(3,12): Related location: this is the postcondition that could not be proved\n  |\n3 |   ensures r == n * (n + 1) / 2 + 5 * n\n  |             ^^\n\n\nDafny program verifier finished with 1 verified, 1 error",
+        "extract_seconds": 0.7970000000000255,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7960000000000491
+      }
+    },
+    {
+      "base_id": "ShiftedSum4",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": 9,
+        "expected": 8,
+        "inputs": [
+          1
+        ]
+      },
+      "family": "triangular",
+      "id": "formal-097",
+      "kind": "code",
+      "mismatch_count": 12,
+      "model_replay": {
+        "actual": 30,
+        "expected": 27,
+        "inputs": [
+          3
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 3 == n;\n Candidate.dfy(5,12):\n assume 3 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 3 == n && 0 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 3 == n && 8 == r && 1 == i;\n Candidate.dfy(12,24):\n assume counterexampleLoopGuard0 ==> 3 == n && 18 == r && 1 == i;\n Candidate.dfy(13,14):\n assume counterexampleLoopGuard0 ==> 3 == n && 18 == r && 2 == i;",
+        "diagnostic": "Candidate.dfy(9,16): Error: this invariant could not be proved to be maintained by the loop\n Related message: loop invariant violation\n  |\n9 |     invariant r == i * (i + 1) / 2 + 7 * i\n  |                 ^^\n\n\nDafny program verifier finished with 1 verified, 1 error",
+        "extract_seconds": 0.8120000000001255,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7809999999999491
+      }
+    },
+    {
+      "base_id": "ShiftedSum4",
+      "eligible": true,
+      "example_mismatch": {
+        "actual": 1,
+        "expected": 0,
+        "inputs": [
+          0
+        ]
+      },
+      "family": "triangular",
+      "id": "formal-098",
+      "kind": "code",
+      "mismatch_count": 13,
+      "model_replay": {
+        "actual": 64,
+        "expected": 63,
+        "inputs": [
+          6
+        ],
+        "reproduces_output_mismatch": true
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 6 == n;\n Candidate.dfy(5,12):\n assume 6 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 6 == n && 0 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 6 == n && 6 == i && 63 == r;\n Candidate.dfy(15,12):\n assume counterexampleLoopGuard0 ==> 6 == n && 6 == i && 64 == r;",
+        "diagnostic": "Candidate.dfy(4,0): Error: a postcondition could not be proved on this return path\n  |\n4 | {\n  | ^\n\nCandidate.dfy(3,12): Related location: this is the postcondition that could not be proved\n  |\n3 |   ensures r == n * (n + 1) / 2 + 7 * n\n  |             ^^\n\n\nDafny program verifier finished with 1 verified, 1 error",
+        "extract_seconds": 0.8120000000001255,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7809999999999491
+      }
+    },
+    {
+      "base_id": "ShiftedSum4",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "triangular",
+      "id": "formal-099",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 8,
+        "expected": 8,
+        "inputs": [
+          1
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 1 == n;\n Candidate.dfy(5,12):\n assume 1 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 1 == n && 0 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 1 == n && 0 == r && 0 == i;\n Candidate.dfy(12,18):\n assume counterexampleLoopGuard0 ==> 1 == n && 8 == r && 0 == i;\n Candidate.dfy(13,14):\n assume counterexampleLoopGuard0 ==> 1 == n && 1 == i && 8 == r;",
+        "diagnostic": "Candidate.dfy(8,21): Error: this invariant could not be proved to be maintained by the loop\n Related message: loop invariant violation\n  |\n8 |     invariant 0 <= i < n\n  |                      ^\n\n\nDafny program verifier finished with 1 verified, 1 error",
+        "extract_seconds": 0.8120000000001255,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7809999999999491
+      }
+    },
+    {
+      "base_id": "ShiftedSum4",
+      "eligible": true,
+      "example_mismatch": null,
+      "family": "triangular",
+      "id": "formal-100",
+      "kind": "proof",
+      "mismatch_count": 0,
+      "model_replay": {
+        "actual": 0,
+        "expected": 0,
+        "inputs": [
+          0
+        ],
+        "reproduces_output_mismatch": false
+      },
+      "one_typed_change": true,
+      "oracle_inputs": 13,
+      "valid_defect": true,
+      "verification": {
+        "counterexample": "WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples\n Temporary variables to describe counterexamples:\n ghost var counterexampleLoopGuard0 : bool := false;\n Candidate.dfy(4,0): initial state:\n assume 0 == n;\n Candidate.dfy(5,12):\n assume 0 == n && 0 == i;\n Candidate.dfy(6,8):\n assume 0 == n && 0 == r && 0 == i;\n Candidate.dfy(7,2): after some loop iterations:\n counterexampleLoopGuard0 := 0 == n && 0 == i && 1 == r;\n Candidate.dfy(15,8):\n assume counterexampleLoopGuard0 ==> 0 == n && 0 == i && 1 == r;",
+        "diagnostic": "Candidate.dfy(4,0): Error: a postcondition could not be proved on this return path\n  |\n4 | {\n  | ^\n\nCandidate.dfy(3,12): Related location: this is the postcondition that could not be proved\n  |\n3 |   ensures r == n * (n + 1) / 2 + 7 * n\n  |             ^^\n\n\nDafny program verifier finished with 1 verified, 1 error",
+        "extract_seconds": 0.7810000000001764,
+        "extraction_status": "available",
+        "status": "verification_failure",
+        "verify_seconds": 0.7970000000000255
+      }
+    }
+  ],
+  "dafny": "4.11.0+fcb2042d6d043a2634f0854338c08feeaaaf4ae2",
+  "references": {
+    "Advance1": {
+      "oracle_agrees": true,
+      "verification": {
+        "counterexample": "",
+        "diagnostic": "Dafny program verifier finished with 1 verified, 0 errors",
+        "extract_seconds": 0.0,
+        "extraction_status": "not_requested",
+        "status": "verified",
+        "verify_seconds": 0.7809999999999491
+      }
+    },
+    "Advance2": {
+      "oracle_agrees": true,
+      "verification": {
+        "counterexample": "",
+        "diagnostic": "Dafny program verifier finished with 1 verified, 0 errors",
+        "extract_seconds": 0.0,
+        "extraction_status": "not_requested",
+        "status": "verified",
+        "verify_seconds": 0.8599999999999
+      }
+    },
+    "Advance3": {
+      "oracle_agrees": true,
+      "verification": {
+        "counterexample": "",
+        "diagnostic": "Dafny program verifier finished with 1 verified, 0 errors",
+        "extract_seconds": 0.0,
+        "extraction_status": "not_requested",
+        "status": "verified",
+        "verify_seconds": 0.8589999999999236
+      }
+    },
+    "CapLower1": {
+      "oracle_agrees": true,
+      "verification": {
+        "counterexample": "",
+        "diagnostic": "Dafny program verifier finished with 1 verified, 0 errors",
+        "extract_seconds": 0.0,
+        "extraction_status": "not_requested",
+        "status": "verified",
+        "verify_seconds": 0.8280000000002019
+      }
+    },
+    "CapLower2": {
+      "oracle_agrees": true,
+      "verification": {
+        "counterexample": "",
+        "diagnostic": "Dafny program verifier finished with 1 verified, 0 errors",
+        "extract_seconds": 0.0,
+        "extraction_status": "not_requested",
+        "status": "verified",
+        "verify_seconds": 0.8280000000002019
+      }
+    },
+    "CapLower3": {
+      "oracle_agrees": true,
+      "verification": {
+        "counterexample": "",
+        "diagnostic": "Dafny program verifier finished with 1 verified, 0 errors",
+        "extract_seconds": 0.0,
+        "extraction_status": "not_requested",
+        "status": "verified",
+        "verify_seconds": 0.8279999999999745
+      }
+    },
+    "CapUpper1": {
+      "oracle_agrees": true,
+      "verification": {
+        "counterexample": "",
+        "diagnostic": "Dafny program verifier finished with 1 verified, 0 errors",
+        "extract_seconds": 0.0,
+        "extraction_status": "not_requested",
+        "status": "verified",
+        "verify_seconds": 0.8280000000002019
+      }
+    },
+    "CapUpper2": {
+      "oracle_agrees": true,
+      "verification": {
+        "counterexample": "",
+        "diagnostic": "Dafny program verifier finished with 1 verified, 0 errors",
+        "extract_seconds": 0.0,
+        "extraction_status": "not_requested",
+        "status": "verified",
+        "verify_seconds": 0.8280000000002019
+      }
+    },
+    "CapUpper3": {
+      "oracle_agrees": true,
+      "verification": {
+        "counterexample": "",
+        "diagnostic": "Dafny program verifier finished with 1 verified, 0 errors",
+        "extract_seconds": 0.0,
+        "extraction_status": "not_requested",
+        "status": "verified",
+        "verify_seconds": 0.8279999999999745
+      }
+    },
+    "OddSum1": {
+      "oracle_agrees": true,
+      "verification": {
+        "counterexample": "",
+        "diagnostic": "Dafny program verifier finished with 1 verified, 0 errors",
+        "extract_seconds": 0.0,
+        "extraction_status": "not_requested",
+        "status": "verified",
+        "verify_seconds": 0.8439999999998236
+      }
+    },
+    "OddSum2": {
+      "oracle_agrees": true,
+      "verification": {
+        "counterexample": "",
+        "diagnostic": "Dafny program verifier finished with 1 verified, 0 errors",
+        "extract_seconds": 0.0,
+        "extraction_status": "not_requested",
+        "status": "verified",
+        "verify_seconds": 0.8440000000000509
+      }
+    },
+    "OddSum3": {
+      "oracle_agrees": true,
+      "verification": {
+        "counterexample": "",
+        "diagnostic": "Dafny program verifier finished with 1 verified, 0 errors",
+        "extract_seconds": 0.0,
+        "extraction_status": "not_requested",
+        "status": "verified",
+        "verify_seconds": 0.8430000000000746
+      }
+    },
+    "ScaledMaximum1": {
+      "oracle_agrees": true,
+      "verification": {
+        "counterexample": "",
+        "diagnostic": "Dafny program verifier finished with 1 verified, 0 errors",
+        "extract_seconds": 0.0,
+        "extraction_status": "not_requested",
+        "status": "verified",
+        "verify_seconds": 0.8440000000000509
+      }
+    },
+    "ScaledMaximum2": {
+      "oracle_agrees": true,
+      "verification": {
+        "counterexample": "",
+        "diagnostic": "Dafny program verifier finished with 1 verified, 0 errors",
+        "extract_seconds": 0.0,
+        "extraction_status": "not_requested",
+        "status": "verified",
+        "verify_seconds": 0.8279999999999745
+      }
+    },
+    "ScaledMaximum3": {
+      "oracle_agrees": true,
+      "verification": {
+        "counterexample": "",
+        "diagnostic": "Dafny program verifier finished with 1 verified, 0 errors",
+        "extract_seconds": 0.0,
+        "extraction_status": "not_requested",
+        "status": "verified",
+        "verify_seconds": 0.8129999999998745
+      }
+    },
+    "ShiftedDistance1": {
+      "oracle_agrees": true,
+      "verification": {
+        "counterexample": "",
+        "diagnostic": "Dafny program verifier finished with 1 verified, 0 errors",
+        "extract_seconds": 0.0,
+        "extraction_status": "not_requested",
+        "status": "verified",
+        "verify_seconds": 0.8439999999998236
+      }
+    },
+    "ShiftedDistance2": {
+      "oracle_agrees": true,
+      "verification": {
+        "counterexample": "",
+        "diagnostic": "Dafny program verifier finished with 1 verified, 0 errors",
+        "extract_seconds": 0.0,
+        "extraction_status": "not_requested",
+        "status": "verified",
+        "verify_seconds": 0.8129999999998745
+      }
+    },
+    "ShiftedDistance3": {
+      "oracle_agrees": true,
+      "verification": {
+        "counterexample": "",
+        "diagnostic": "Dafny program verifier finished with 1 verified, 0 errors",
+        "extract_seconds": 0.0,
+        "extraction_status": "not_requested",
+        "status": "verified",
+        "verify_seconds": 0.8440000000000509
+      }
+    },
+    "ShiftedSum1": {
+      "oracle_agrees": true,
+      "verification": {
+        "counterexample": "",
+        "diagnostic": "Dafny program verifier finished with 2 verified, 0 errors",
+        "extract_seconds": 0.0,
+        "extraction_status": "not_requested",
+        "status": "verified",
+        "verify_seconds": 0.8599999999999
+      }
+    },
+    "ShiftedSum2": {
+      "oracle_agrees": true,
+      "verification": {
+        "counterexample": "",
+        "diagnostic": "Dafny program verifier finished with 2 verified, 0 errors",
+        "extract_seconds": 0.0,
+        "extraction_status": "not_requested",
+        "status": "verified",
+        "verify_seconds": 0.8440000000000509
+      }
+    },
+    "ShiftedSum3": {
+      "oracle_agrees": true,
+      "verification": {
+        "counterexample": "",
+        "diagnostic": "Dafny program verifier finished with 2 verified, 0 errors",
+        "extract_seconds": 0.0,
+        "extraction_status": "not_requested",
+        "status": "verified",
+        "verify_seconds": 0.875
+      }
+    },
+    "ShiftedSum4": {
+      "oracle_agrees": true,
+      "verification": {
+        "counterexample": "",
+        "diagnostic": "Dafny program verifier finished with 2 verified, 0 errors",
+        "extract_seconds": 0.0,
+        "extraction_status": "not_requested",
+        "status": "verified",
+        "verify_seconds": 0.8129999999998745
+      }
+    },
+    "TieredCharge1": {
+      "oracle_agrees": true,
+      "verification": {
+        "counterexample": "",
+        "diagnostic": "Dafny program verifier finished with 1 verified, 0 errors",
+        "extract_seconds": 0.0,
+        "extraction_status": "not_requested",
+        "status": "verified",
+        "verify_seconds": 0.8589999999999236
+      }
+    },
+    "TieredCharge2": {
+      "oracle_agrees": true,
+      "verification": {
+        "counterexample": "",
+        "diagnostic": "Dafny program verifier finished with 1 verified, 0 errors",
+        "extract_seconds": 0.0,
+        "extraction_status": "not_requested",
+        "status": "verified",
+        "verify_seconds": 0.875
+      }
+    },
+    "TieredCharge3": {
+      "oracle_agrees": true,
+      "verification": {
+        "counterexample": "",
+        "diagnostic": "Dafny program verifier finished with 1 verified, 0 errors",
+        "extract_seconds": 0.0,
+        "extraction_status": "not_requested",
+        "status": "verified",
+        "verify_seconds": 0.8430000000000746
+      }
+    }
+  },
+  "suite_sha256": "5250453e13c8afc1a100d400f7a822bb2bc303c936b56f2caef6c02f4e8d5eff",
+  "summary": {
+    "code": {
+      "cases": 50,
+      "eligible": 50,
+      "models_reproducing_output_mismatch": 50,
+      "models_with_legal_integer_inputs": 50,
+      "reported_models": 50
+    },
+    "proof": {
+      "cases": 50,
+      "eligible": 50,
+      "models_reproducing_output_mismatch": 0,
+      "models_with_legal_integer_inputs": 50,
+      "reported_models": 50
+    }
+  }
+}
