@@ -13,7 +13,7 @@ $modelId = "qwen2.5-coder-7b-instruct-q4-k-m"
 $localUrl = "http://127.0.0.1:$Port"
 $serverPath = Join-Path $PSScriptRoot ".tools/local-model/llama-b12359/llama-server.exe"
 $modelPath = ".tools/local-model/qwen2.5-coder-7b-instruct-q4_k_m.gguf"
-$out = "runs/$Suite-qwen25-coder-7b-v2"
+$out = "runs/$Suite-qwen25-coder-7b-v4"
 if ($OutputDirectory) {
     $out = $OutputDirectory
 }

@@ -21,11 +21,21 @@ from .dafny import Dafny, Verification, model_arguments
 
 
 FEEDBACK_ARMS = ("diagnostic", "counterexample")
-ARMS = ("source_only", *FEEDBACK_ARMS)
-PROTOCOL_VERSION = 3
+V3_ARMS = ("source_only", *FEEDBACK_ARMS)
+GENERATED_ARM = "generated_counterexample"
+ARMS = (*V3_ARMS, GENERATED_ARM)
+PROTOCOL_VERSION = 4
 EDIT_INSTRUCTIONS = """You may edit only the executable or proof expressions at the listed lines. Preserve the public specification and all other text. Reply with a JSON object of the form {"edits":{"7":"x + 1"}}. Keys are displayed source line numbers. For example, if line 7 contains `r := x;` and it should assign `x + 1`, use the JSON above. You may edit multiple listed lines. Use existing variables and ordinary Dafny integer, Boolean and conditional expressions."""
 SYSTEM_PROMPT = "Repair a small Dafny method. Use the verifier feedback. " + EDIT_INSTRUCTIONS
 SOURCE_ONLY_PROMPT = "Modify the Dafny method so its proof verifies. " + EDIT_INSTRUCTIONS
+GENERATE_PROMPT = (
+    "Examine the numbered Dafny method and its specification. Propose a counterexample: "
+    "give input values satisfying the preconditions, trace the code, and identify the first violated "
+    "assertion, invariant, or postcondition. If the problem is a missing proof fact, give a state "
+    "permitted by the proof assumptions and identify the obligation it fails. Distinguish an abstract "
+    "proof state from a reachable execution. If you cannot find a witness, say so. Do not propose edits."
+)
+GENERATED_CONTEXT = "Your proposed counterexample is unverified. Consider it when repairing the method:"
 
 
 def json_file(destination: Path, value) -> None:
@@ -199,7 +209,8 @@ def run_case(dafny: Dafny, case: Case, arm: str, client: ChatClient | None,
         raise RuntimeError(f"{case.id} did not reproduce the expected initial verifier failure: {initial.status}.")
     attempts = []
     success = False
-    if arm == "source_only":
+    generation = None
+    if arm in ("source_only", GENERATED_ARM):
         attempt_limit = 1
         feedback = None
         system_prompt = SOURCE_ONLY_PROMPT
@@ -207,8 +218,20 @@ def run_case(dafny: Dafny, case: Case, arm: str, client: ChatClient | None,
         feedback = initial.feedback()
         system_prompt = SYSTEM_PROMPT
     messages = [{"role": "system", "content": system_prompt}]
+    if arm == GENERATED_ARM:
+        prompt = model_prompt(case, source, None)
+        model_started = time.monotonic()
+        if client is None:
+            proposal = Reply("Reference replay demo: no model-generated witness.")
+        else:
+            proposal = client.edit([{"role": "system", "content": GENERATE_PROMPT},
+                                    {"role": "user", "content": prompt}])
+        generation = {"prompt": prompt, "reply": proposal.text, "model_seconds": time.monotonic() - model_started,
+                      "input_tokens": proposal.input_tokens, "output_tokens": proposal.output_tokens}
     for i in range(1, attempt_limit + 1):
         prompt = model_prompt(case, source, feedback)
+        if generation is not None:
+            prompt += f"\n\n{GENERATED_CONTEXT}\n{generation['reply']}"
         messages.append({"role": "user", "content": prompt})
         model_started = time.monotonic()
         if client is None:
@@ -242,10 +265,13 @@ def run_case(dafny: Dafny, case: Case, arm: str, client: ChatClient | None,
             break
         attempt["status"] = "failed_behavior_check"
         feedback = "Verification passed, but grading found a behavioral mismatch."
-    return {"id": case.id, "kind": case.kind, "base_id": case.base_id, "family": case.family,
-            "arm": arm, "rep": repetition, "success": success, "initial": asdict(initial),
-            "attempts": attempts, "seconds": time.monotonic() - started, "final_source": source,
-            "code_changed": case.code_changed(source)}
+    record = {"id": case.id, "kind": case.kind, "base_id": case.base_id, "family": case.family,
+              "arm": arm, "rep": repetition, "success": success, "initial": asdict(initial),
+              "attempts": attempts, "seconds": time.monotonic() - started, "final_source": source,
+              "code_changed": case.code_changed(source)}
+    if generation is not None:
+        record["generation"] = generation
+    return record
 
 
 def read_runs(log: Path) -> list[dict]:
@@ -269,11 +295,17 @@ def evaluate(dafny: Dafny, cases: list[Case], out: Path, client: ChatClient | No
             meta["generation_options"] = client.generation_options
     meta_path, log = out / "protocol.json", out / "runs.jsonl"
     saved = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else None
-    # Resume archived two-arm trials with their recorded protocol and shuffle order.
-    if saved is not None and saved.get("protocol_version") == 2:
-        meta["protocol_version"] = 2
-    else:
-        meta.update(arms=list(ARMS), source_only_system_prompt=SOURCE_ONLY_PROMPT, source_only_attempts=1)
+    # Archived runs retain their original arms and shuffle order.
+    version = saved["protocol_version"] if saved else PROTOCOL_VERSION
+    meta["protocol_version"] = version
+    if version not in (2, 3, PROTOCOL_VERSION):
+        raise ValueError(f"Unsupported protocol version {version}.")
+    if version >= 3:
+        meta.update(arms=list(V3_ARMS if version == 3 else ARMS),
+                    source_only_system_prompt=SOURCE_ONLY_PROMPT, source_only_attempts=1)
+    if version == PROTOCOL_VERSION:
+        meta.update(generation_system_prompt=GENERATE_PROMPT, generated_repair_context=GENERATED_CONTEXT,
+                    generated_counterexample_attempts=1)
     if saved is not None and saved != meta:
         raise ValueError("This output folder already contains a different protocol. Use a fresh folder.")
     if not meta_path.exists():
@@ -322,7 +354,8 @@ def summarize(records: list[dict], protocol: dict) -> dict:
         for arm in arms:
             rows = [pair[arm] for pair in pairs]
             attempts = [a for row in rows for a in row["attempts"]]
-            available = [a for a in attempts if a["input_tokens"] is not None and a["output_tokens"] is not None]
+            calls = attempts + [row["generation"] for row in rows if arm == GENERATED_ARM]
+            available = [a for a in calls if a["input_tokens"] is not None and a["output_tokens"] is not None]
             successes = sum(row["success"] for row in rows)
             scores[arm] = {
                 "successes": successes,
@@ -347,6 +380,13 @@ def summarize(records: list[dict], protocol: dict) -> dict:
             "initial_models": sum(bool(p["counterexample"]["initial"]["counterexample"]) for p in pairs),
             "arms": scores,
         }
+        if GENERATED_ARM in arms:
+            outcomes = Counter((p["source_only"]["success"], p[GENERATED_ARM]["success"]) for p in pairs)
+            result["groups"][group]["generated_vs_source_only"] = {
+                "both_success": outcomes[True, True], "source_only_success_alone": outcomes[True, False],
+                "generated_success_alone": outcomes[False, True], "neither_success": outcomes[False, False],
+                "lift_pp": 100 * (outcomes[False, True] - outcomes[True, False]) / n if n else None,
+            }
     base_scores = defaultdict(list)
     for pair in complete:
         base = pair["diagnostic"]["base_id"]

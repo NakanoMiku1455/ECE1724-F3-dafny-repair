@@ -3,7 +3,7 @@
 from html import escape
 from pathlib import Path
 
-from .experiment import json_file, summarize
+from .experiment import GENERATED_ARM, json_file, summarize
 
 
 def performance_chart(summary: dict) -> str:
@@ -13,21 +13,29 @@ def performance_chart(summary: dict) -> str:
         pairs = result["pairs"]
         rows = []
         labels = {"source_only": "Source only (one attempt)", "diagnostic": "Diagnostics",
-                  "counterexample": "Diagnostics + counterexample"}
+                  "counterexample": "Diagnostics + counterexample",
+                  GENERATED_ARM: "LLM counterexample first (one repair attempt)"}
         for arm, scores in result["arms"].items():
             label = labels[arm]
             if pairs:
                 percent = 100 * scores["success_rate"]
                 value = f'{scores["successes"]} / {pairs} ({percent:.1f}%)'
                 bar = f'<span class="bar {arm}" style="width:{percent:.6f}%"></span>'
-                if arm != "source_only" and "first_attempt_successes" in scores:
+                if arm not in ("source_only", GENERATED_ARM) and "first_attempt_successes" in scores:
                     value += f' &middot; first attempt: {scores["first_attempt_successes"]} / {pairs}'
             else:
                 value = "No completed comparisons"
                 bar = ""
             rows.append(f'<div class="row"><span>{label}</span><strong>{value}</strong>'
                         f'<div class="track" aria-hidden="true">{bar}</div></div>')
-        sections.append(f'<section><h2>{title}</h2>{"".join(rows)}</section>')
+        comparison = result.get("generated_vs_source_only")
+        note = ""
+        if comparison and pairs:
+            note = (f'<p>Generating a counterexample first changed acceptance by {comparison["lift_pp"]:+.1f} '
+                    f'percentage points versus source only. Only the generated-counterexample condition fixed '
+                    f'{comparison["generated_success_alone"]} cases. Only source-only repair fixed '
+                    f'{comparison["source_only_success_alone"]} cases.</p>')
+        sections.append(f'<section><h2>{title}</h2>{"".join(rows)}{note}</section>')
     return "\n".join(sections)
 
 
@@ -36,9 +44,11 @@ def write_report(folder: Path, records: list[dict], protocol: dict) -> dict:
     json_file(folder / "summary.json", {"protocol": protocol, **summary})
     model = protocol.get("model") or "Reference replay demo"
     unit = "sets" if "complete_sets" in summary else "pairs"
-    scope = ('Each set contains all three conditions for one case and repetition. '
+    scope = (f'Each set contains all {len(protocol["arms"])} conditions for one case and repetition. '
              f'The feedback conditions allow up to {protocol["attempts"]} attempts.'
              if unit == "sets" else "")
+    if GENERATED_ARM in protocol.get("arms", ()):
+        scope += " The LLM counterexample condition uses one proposal call followed by one repair call."
     document = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -58,6 +68,7 @@ strong {{ font-variant-numeric: tabular-nums }}
 .source_only {{ background: #795780 }}
 .diagnostic {{ background: #476994 }}
 .counterexample {{ background: #00786d }}
+.generated_counterexample {{ background: #ac581b }}
 </style></head><body><main><header>
 <h1>Dafny repair acceptance rate</h1>
 <p>{escape(model)} &middot; {escape(folder.name)}</p>

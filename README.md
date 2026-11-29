@@ -9,10 +9,13 @@ Start with the [results report](results/README.md). The repository includes the 
 | Condition | Information supplied to the model |
 | --- | --- |
 | Source only | Original buggy method, including its contract and proof annotations |
+| LLM counterexample first | The same source, plus the model's own proposed counterexample |
 | Diagnostics | Standard Dafny verifier output |
 | Diagnostics + counterexample | The same output plus the native potential counterexample when available |
 
-Each condition starts from the same buggy method with fixed preconditions and postconditions. The source-only baseline sees the numbered method, the editable lines and the repair instructions. It submits one answer. The two feedback conditions also receive the task description and standard Dafny diagnostics, with up to three attempts. The counterexample condition adds Dafny's potential counterexample when available. Each condition uses an isolated conversation and the same completion-token cap. All candidates are graded by the same verifier and replay checks. The run order is shuffled with a recorded seed, and extraction time is included in runtime.
+Each condition starts from the same buggy method with fixed preconditions and postconditions. The source-only baseline sees the numbered method, the editable lines and the repair instructions. It submits one answer. The LLM counterexample condition first asks the same model to reason from the source and contract alone. It can propose a legal input and failing execution, describe an abstract state that exposes a proof gap, or report that it found no witness. Its reply is logged verbatim and supplied as an unverified hypothesis alongside the original method for one repair attempt. The paired comparison with source only measures the effect of that extra model call, including its time and tokens.
+
+The two verifier-feedback conditions receive the task description and standard Dafny diagnostics, with up to three repair attempts. The native counterexample condition also receives Dafny's potential counterexample when available. Model history is isolated across conditions and all calls use the same completion-token cap. All candidates are graded by the same verifier and replay checks. The run order is shuffled with a recorded seed, and extraction time is included in runtime.
 
 The model receives a line-numbered method and may replace expressions at listed executable or proof lines. It receives no defect label, reference implementation, oracle inputs, changed-line metadata or other files. A candidate passes if Dafny verifies it under the unchanged contract and all concrete outputs agree with the independent oracle across the declared finite input domain. The log also tracks when an accepted proof repair changed executable code. The editable subset covers arithmetic, comparisons, Boolean expressions and conditionals.
 
@@ -43,7 +46,7 @@ The last command restores known reference expressions to exercise the full pipel
 
 ### DeepSeek API
 
-Use `deepseek-flash` for an API-based pilot. By default, with the official DeepSeek endpoint, the runner disables thinking mode, sets temperature to zero, and records both settings in the run protocol. Pass --minimal-thinking to use DeepSeek's lowest enabled reasoning effort (low). All three conditions use the same settings. The cloud run uses the bundled benchmark and audit, Python and Dafny. [DeepSeek model and endpoint](https://api-docs.deepseek.com/) · [Chat Completions parameters](https://api-docs.deepseek.com/api/create-chat-completion/).
+Use `deepseek-flash` for an API-based pilot. By default, with the official DeepSeek endpoint, the runner disables thinking mode, sets temperature to zero, and records both settings in the run protocol. Pass `--minimal-thinking` to use DeepSeek's lowest enabled reasoning effort (low). All conditions use the same settings. The cloud run uses the bundled benchmark and audit, Python and Dafny. [DeepSeek model and endpoint](https://api-docs.deepseek.com/) · [Chat Completions parameters](https://api-docs.deepseek.com/api/create-chat-completion/).
 
 1. On a fresh Windows checkout, extract the [Dafny 4.11.0 Windows x64 archive](https://github.com/dafny-lang/dafny/releases/download/v4.11.0/dafny-4.11.0-x64-windows-2022.zip) into `.tools/dafny-4.11.0/`. The runner automatically finds `.tools/dafny-4.11.0/dafny/Dafny.exe`.
 
@@ -54,7 +57,7 @@ Use `deepseek-flash` for an API-based pilot. By default, with the official DeepS
    REPAIR_API_KEY=your-deepseek-api-key
    ```
 
-3. Run the pilot from the repository root. It runs eight cases in all three conditions, makes at most 56 model requests and writes `summary.json` in the output folder.
+3. Run the pilot from the repository root. A fresh run evaluates eight cases in four conditions, makes at most 72 model requests and writes `summary.json` in the output folder.
 
    ```powershell
    python -m repairlab run --suite pilot --audit results/pilot-audit.json --out runs/pilot-deepseek --model deepseek-flash
@@ -87,7 +90,7 @@ python -m repairlab run --suite formal --audit results/formal-audit.json --out r
 python -m repairlab summarize runs/formal-model
 ```
 
-Review the model pilot before launching the formal suite. A fresh formal run has 300 trials and at most 700 model calls. Previously recorded two-condition runs resume and summarize under their original protocol. Use a fresh output folder to include the baseline. Use the same command and output directory to resume after an interrupted run. The runner resumes completed arms using their original protocol. Run only one process per output directory.
+Review the model pilot before launching the formal suite. With default budgets, a fresh formal run has 400 trials and at most 900 model calls. Use a fresh output folder to include the LLM counterexample condition. Two- and three-condition runs resume and summarize under their original protocols. Use the same command and output directory to resume an interrupted run. Run only one process per output directory.
 
 ## Outputs
 
@@ -100,6 +103,6 @@ Invoke-Item runs/formal-qwen25-coder-7b-v2/report.html
 
 - `benchmark/pilot/` and `benchmark/formal/` contain generated model-visible tasks and separate grading metadata.
 - `results/` contains local verifier and replay evidence. See [validation results](results/README.md).
-- Run folders record the protocol, completed arm logs and a paired summary. For new runs, the chart uses cases with all three conditions complete and reports first-attempt counts for an equal-budget comparison. The summary includes progress counts, success rates, the direction of each unmatched success, attempts, wall-clock time and token usage when reported. Code and proof results are reported separately. The subgroup with an initial counterexample available lets readers inspect the effect where the intervention was delivered.
+- Run folders record the protocol, completed arm logs and a paired summary. The chart uses case/repetition sets with every condition complete and reports first-repair-attempt counts. For new runs, `generated_vs_source_only` gives the paired lift and counts of cases fixed by both, either alone, or neither. The generated arm's `generation` log contains its first prompt, reply, latency and reported token usage. Mean attempts count repair submissions, while runtime and token totals include both calls. Code and proof results are reported separately.
 
 The primary outcome is the paired difference in acceptance rate, in percentage points. Read it alongside the counts where only one arm succeeded. Report code and proof subsets and group related variants by base method. Time includes verifier and extraction work, model calls and final output replay. Missing provider token usage is recorded as unavailable.
