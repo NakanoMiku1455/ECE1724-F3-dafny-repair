@@ -7,7 +7,8 @@ from pathlib import Path
 
 from .cases import make_cases, save_cases, suite_digest
 from .dafny import Dafny
-from .experiment import ChatClient, audit_suite, evaluate, json_file, read_runs, summarize
+from .experiment import ChatClient, audit_suite, evaluate, json_file, read_runs
+from .report import write_report
 
 
 def bounded_int(low: int, high: int):
@@ -39,7 +40,8 @@ def main() -> int:
     run.add_argument("--repetitions", type=bounded_int(1, 10), default=1)
     run.add_argument("--max-tokens", type=bounded_int(64, 8192), default=1200)
     run.add_argument("--seed", type=int, default=1724)
-    report = commands.add_parser("summarize", help="Summarize complete pairs and report unfinished pairs.")
+    run.add_argument("--minimal-thinking", action="store_true", help="Use DeepSeek's lowest enabled reasoning effort.")
+    report = commands.add_parser("summarize", help="Compare conditions on completed cases and report progress.")
     report.add_argument("run_folder", type=Path)
     show = commands.add_parser("show", help="Print one buggy case without its grading data.")
     show.add_argument("case_id")
@@ -59,8 +61,7 @@ def main() -> int:
         return 0
     if args.command == "summarize":
         protocol = json.loads((args.run_folder / "protocol.json").read_text(encoding="utf-8"))
-        summary = summarize(read_runs(args.run_folder / "runs.jsonl"), protocol)
-        json_file(args.run_folder / "summary.json", {"protocol": protocol, **summary})
+        summary = write_report(args.run_folder, read_runs(args.run_folder / "runs.jsonl"), protocol)
         print(json.dumps({"mode": protocol["mode"], **summary}, indent=2))
         return 0
 
@@ -75,12 +76,13 @@ def main() -> int:
     if (audit_report["suite_sha256"] != suite_digest(cases) or audit_report["dafny"] != dafny.version
             or sorted(row["id"] for row in audit_report["cases"] if row["eligible"]) != sorted(c.id for c in cases)):
         raise ValueError("A successful audit for every case in this exact suite and Dafny version is required.")
-    client = None if args.demo else ChatClient(args.model, args.max_tokens)
+    client = None if args.demo else ChatClient(args.model, args.max_tokens, args.minimal_thinking)
     records = evaluate(dafny, cases, args.out, client, args.attempts, args.repetitions, args.seed)
     protocol = json.loads((args.out / "protocol.json").read_text(encoding="utf-8"))
-    summary = summarize(records, protocol)
-    json_file(args.out / "summary.json", {"protocol": protocol, **summary})
-    print(f"Complete pairs: {summary['complete_pairs']}. Summary: {args.out / 'summary.json'}")
+    summary = write_report(args.out, records, protocol)
+    unit = "sets" if "complete_sets" in summary else "pairs"
+    print(f"Complete {unit}: {summary[f'complete_{unit}']}. Summary: {args.out / 'summary.json'}. "
+          f"Chart: {args.out / 'report.html'}")
     return 0
 
 

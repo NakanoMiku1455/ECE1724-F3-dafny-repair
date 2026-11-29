@@ -1,4 +1,4 @@
-"""Audit benchmark cases, run the two experiment arms, and summarize paired outcomes."""
+"""Audit benchmark cases, run repair trials, and summarize matched outcomes."""
 
 from __future__ import annotations
 
@@ -16,13 +16,16 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from .cases import Case, suite_digest
+from .cases import ROOT, Case, suite_digest
 from .dafny import Dafny, Verification, model_arguments
 
 
-ARMS = ("diagnostic", "counterexample")
-PROTOCOL_VERSION = 2
-SYSTEM_PROMPT = """Repair a small Dafny method. Use the verifier feedback. You may edit only the executable or proof expressions at the listed lines. Preserve the public specification and all other text. Reply with a JSON object of the form {"edits":{"7":"x + 1"}}. Keys are displayed source line numbers. For example, if line 7 contains `r := x;` and it should assign `x + 1`, use the JSON above. You may edit multiple listed lines. Use existing variables and ordinary Dafny integer, Boolean and conditional expressions."""
+FEEDBACK_ARMS = ("diagnostic", "counterexample")
+ARMS = ("source_only", *FEEDBACK_ARMS)
+PROTOCOL_VERSION = 3
+EDIT_INSTRUCTIONS = """You may edit only the executable or proof expressions at the listed lines. Preserve the public specification and all other text. Reply with a JSON object of the form {"edits":{"7":"x + 1"}}. Keys are displayed source line numbers. For example, if line 7 contains `r := x;` and it should assign `x + 1`, use the JSON above. You may edit multiple listed lines. Use existing variables and ordinary Dafny integer, Boolean and conditional expressions."""
+SYSTEM_PROMPT = "Repair a small Dafny method. Use the verifier feedback. " + EDIT_INSTRUCTIONS
+SOURCE_ONLY_PROMPT = "Modify the Dafny method so its proof verifies. " + EDIT_INSTRUCTIONS
 
 
 def json_file(destination: Path, value) -> None:
@@ -101,26 +104,48 @@ class Reply:
     output_tokens: int | None = None
 
 
+def api_settings() -> tuple[str, str | None]:
+    default_base = "https://api.openai.com/v1"
+    env_file = ROOT / ".env"
+    if "REPAIR_API_BASE" in os.environ or not env_file.is_file():
+        return os.getenv("REPAIR_API_BASE", default_base), os.getenv("REPAIR_API_KEY")
+
+    settings = {}
+    for line in env_file.read_text(encoding="utf-8-sig").splitlines():
+        name, separator, value = line.partition("=")
+        name = name.strip()
+        if separator and name in {"REPAIR_API_BASE", "REPAIR_API_KEY"}:
+            value = value.strip()
+            if len(value) >= 2 and value[0] == value[-1] and value[0] in {"'", '"'}:
+                value = value[1:-1]
+            settings[name] = value
+    return settings.get("REPAIR_API_BASE", default_base), settings.get("REPAIR_API_KEY")
+
+
 class ChatClient:
     """Small adapter for an explicitly configured OpenAI-compatible endpoint."""
 
-    def __init__(self, model: str, max_tokens: int):
+    def __init__(self, model: str, max_tokens: int, minimal_thinking: bool = False):
         self.model = model
         self.max_tokens = max_tokens
-        self.base_url = os.getenv("REPAIR_API_BASE", "https://api.openai.com/v1").rstrip("/")
+        base_url, self.api_key = api_settings()
+        self.base_url = base_url.rstrip("/")
         parsed = urllib.parse.urlsplit(self.base_url)
         local = parsed.hostname in {"localhost", "127.0.0.1", "::1"}
         if (not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment
                 or (parsed.scheme != "https" and not (parsed.scheme == "http" and local))):
             raise ValueError("Use an HTTPS endpoint, or HTTP on localhost, without credentials in the URL.")
-        self.api_key = os.getenv("REPAIR_API_KEY")
         if not self.api_key and self.base_url == "https://api.openai.com/v1":
             self.api_key = os.getenv("OPENAI_API_KEY")
         if not self.api_key and not local:
-            raise ValueError("Set REPAIR_API_KEY for this endpoint, or OPENAI_API_KEY for api.openai.com.")
+            raise ValueError("Set REPAIR_API_KEY in the repo .env, or set REPAIR_API_BASE and REPAIR_API_KEY in the shell.")
         deepseek = parsed.hostname == "api.deepseek.com"
         self.token_limit_field = "max_tokens" if local or deepseek else "max_completion_tokens"
         self.generation_options = {"thinking": {"type": "disabled"}, "temperature": 0} if deepseek else {}
+        if minimal_thinking:
+            if not deepseek:
+                raise ValueError("Minimal thinking requires the official DeepSeek endpoint.")
+            self.generation_options = {"reasoning_effort": "low"}
 
     def edit(self, messages: list[dict[str, str]]) -> Reply:
         body = {"model": self.model, "messages": messages, self.token_limit_field: self.max_tokens,
@@ -155,10 +180,13 @@ def parse_edits(answer: str) -> dict[str, str]:
     return parsed["edits"]
 
 
-def model_prompt(case: Case, source: str, feedback: str) -> str:
+def model_prompt(case: Case, source: str, feedback: str | None) -> str:
     numbered = "\n".join(f"{i}: {line}" for i, line in enumerate(source.splitlines(), 1))
     editable = ", ".join(str(slot.line) for slot in case.slots)
-    return f"Task: {case.description}\nEditable lines: {editable}\n\n{numbered}\n\nVerifier feedback:\n{feedback}"
+    method = f"Editable lines: {editable}\n\n{numbered}"
+    if feedback is None:
+        return method
+    return f"Task: {case.description}\n{method}\n\nVerifier feedback:\n{feedback}"
 
 
 def run_case(dafny: Dafny, case: Case, arm: str, client: ChatClient | None,
@@ -171,8 +199,14 @@ def run_case(dafny: Dafny, case: Case, arm: str, client: ChatClient | None,
         raise RuntimeError(f"{case.id} did not reproduce the expected initial verifier failure: {initial.status}.")
     attempts = []
     success = False
-    feedback = initial.feedback()
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    if arm == "source_only":
+        attempt_limit = 1
+        feedback = None
+        system_prompt = SOURCE_ONLY_PROMPT
+    else:
+        feedback = initial.feedback()
+        system_prompt = SYSTEM_PROMPT
+    messages = [{"role": "system", "content": system_prompt}]
     for i in range(1, attempt_limit + 1):
         prompt = model_prompt(case, source, feedback)
         messages.append({"role": "user", "content": prompt})
@@ -234,7 +268,13 @@ def evaluate(dafny: Dafny, cases: list[Case], out: Path, client: ChatClient | No
         if client.generation_options:
             meta["generation_options"] = client.generation_options
     meta_path, log = out / "protocol.json", out / "runs.jsonl"
-    if meta_path.exists() and json.loads(meta_path.read_text(encoding="utf-8")) != meta:
+    saved = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else None
+    # Resume archived two-arm trials with their recorded protocol and shuffle order.
+    if saved is not None and saved.get("protocol_version") == 2:
+        meta["protocol_version"] = 2
+    else:
+        meta.update(arms=list(ARMS), source_only_system_prompt=SOURCE_ONLY_PROMPT, source_only_attempts=1)
+    if saved is not None and saved != meta:
         raise ValueError("This output folder already contains a different protocol. Use a fresh folder.")
     if not meta_path.exists():
         if log.exists():
@@ -244,7 +284,8 @@ def evaluate(dafny: Dafny, cases: list[Case], out: Path, client: ChatClient | No
     done = {(r["id"], r["rep"], r["arm"]) for r in previous}
     if len(done) != len(previous):
         raise ValueError("Run log contains duplicate case/repetition/arm records.")
-    queue = [(case, rep, arm) for case in cases for rep in range(1, repetitions + 1) for arm in ARMS]
+    arms = meta.get("arms", FEEDBACK_ARMS)
+    queue = [(case, rep, arm) for case in cases for rep in range(1, repetitions + 1) for arm in arms]
     random.Random(seed).shuffle(queue)
     for case, rep, arm in queue:
         if (case.id, rep, arm) in done:
@@ -258,13 +299,15 @@ def evaluate(dafny: Dafny, cases: list[Case], out: Path, client: ChatClient | No
 
 
 def summarize(records: list[dict], protocol: dict) -> dict:
+    arms = protocol.get("arms", FEEDBACK_ARMS)
     paired = defaultdict(dict)
     for row in records:
         paired[(row["id"], row["rep"])][row["arm"]] = row
-    complete = [pair for pair in paired.values() if set(pair) == set(ARMS)]
+    complete = [pair for pair in paired.values() if pair.keys() == set(arms)]
     expected_pairs = protocol["case_count"] * protocol["repetitions"]
-    result = {"expected_pairs": expected_pairs, "complete_pairs": len(complete),
-              "incomplete_pairs": len(paired) - len(complete), "unstarted_pairs": expected_pairs - len(paired),
+    unit = "sets" if "source_only" in arms else "pairs"
+    result = {f"expected_{unit}": expected_pairs, f"complete_{unit}": len(complete),
+              f"incomplete_{unit}": len(paired) - len(complete), f"unstarted_{unit}": expected_pairs - len(paired),
               "groups": {}}
     for group in ("all", "code", "proof", "initial_counterexample_available"):
         if group == "all":
@@ -276,7 +319,7 @@ def summarize(records: list[dict], protocol: dict) -> dict:
         counts = Counter((p["diagnostic"]["success"], p["counterexample"]["success"]) for p in pairs)
         n = len(pairs)
         scores = {}
-        for arm in ARMS:
+        for arm in arms:
             rows = [pair[arm] for pair in pairs]
             attempts = [a for row in rows for a in row["attempts"]]
             available = [a for a in attempts if a["input_tokens"] is not None and a["output_tokens"] is not None]
@@ -295,6 +338,8 @@ def summarize(records: list[dict], protocol: dict) -> dict:
                     ) for r in rows) / n if n else None),
                 "accepted_with_code_change": sum(r["success"] and r["code_changed"] for r in rows),
             }
+            if "source_only" in arms:
+                scores[arm]["first_attempt_successes"] = sum(row["attempts"][0]["status"] == "accepted" for row in rows)
         result["groups"][group] = {
             "pairs": n, "both_success": counts[True, True], "diagnostics_only_success": counts[True, False],
             "counterexample_only_success": counts[False, True], "neither_success": counts[False, False],

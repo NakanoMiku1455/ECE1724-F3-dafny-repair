@@ -1,0 +1,30 @@
+{
+  "api_base": "https://api.deepseek.com",
+  "arms": [
+    "source_only",
+    "diagnostic",
+    "counterexample"
+  ],
+  "attempts": 3,
+  "case_count": 8,
+  "dafny": "4.11.0+fcb2042d6d043a2634f0854338c08feeaaaf4ae2",
+  "generation_options": {
+    "temperature": 0,
+    "thinking": {
+      "type": "disabled"
+    }
+  },
+  "max_completion_tokens": 1200,
+  "mode": "model",
+  "model": "deepseek-flash",
+  "protocol_version": 3,
+  "python": "3.13.2",
+  "random_order_seed": 1724,
+  "repetitions": 1,
+  "source_only_attempts": 1,
+  "source_only_system_prompt": "Modify the Dafny method so its proof verifies. You may edit only the executable or proof expressions at the listed lines. Preserve the public specification and all other text. Reply with a JSON object of the form {\"edits\":{\"7\":\"x + 1\"}}. Keys are displayed source line numbers. For example, if line 7 contains `r := x;` and it should assign `x + 1`, use the JSON above. You may edit multiple listed lines. Use existing variables and ordinary Dafny integer, Boolean and conditional expressions.",
+  "suite_sha256": "a2ebff3e0fb8f520dc6533b08134428390a68be9f91aaf9374990e89a1ba2aff",
+  "system_prompt": "Repair a small Dafny method. Use the verifier feedback. You may edit only the executable or proof expressions at the listed lines. Preserve the public specification and all other text. Reply with a JSON object of the form {\"edits\":{\"7\":\"x + 1\"}}. Keys are displayed source line numbers. For example, if line 7 contains `r := x;` and it should assign `x + 1`, use the JSON above. You may edit multiple listed lines. Use existing variables and ordinary Dafny integer, Boolean and conditional expressions.",
+  "token_limit_field": "max_tokens",
+  "tool_seconds": 25
+}

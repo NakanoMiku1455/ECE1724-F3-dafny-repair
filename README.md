@@ -6,12 +6,13 @@ Start with the [results report](results/README.md). The repository includes the 
 
 ## Experiment
 
-| Arm | Feedback after a failed check |
+| Condition | Information supplied to the model |
 | --- | --- |
+| Source only | Original buggy method, including its contract and proof annotations |
 | Diagnostics | Standard Dafny verifier output |
 | Diagnostics + counterexample | The same output plus the native potential counterexample when available |
 
-Both arms start from the same file, task description and immutable preconditions and postconditions. Each run has an isolated conversation, up to three repair attempts and the same completion-token cap. The runner shuffles case, repetition and arm order with a recorded seed. After every candidate, the same Dafny verification command runs in both arms. Only the second arm makes an extra extraction call for verification failures. An unavailable counterexample leaves the diagnosis unchanged and its availability is recorded. Extraction time is included in end-to-end runtime.
+Each condition starts from the same buggy method with fixed preconditions and postconditions. The source-only baseline sees the numbered method, the editable lines and the repair instructions. It submits one answer. The two feedback conditions also receive the task description and standard Dafny diagnostics, with up to three attempts. The counterexample condition adds Dafny's potential counterexample when available. Each condition uses an isolated conversation and the same completion-token cap. All candidates are graded by the same verifier and replay checks. The run order is shuffled with a recorded seed, and extraction time is included in runtime.
 
 The model receives a line-numbered method and may replace expressions at listed executable or proof lines. It receives no defect label, reference implementation, oracle inputs, changed-line metadata or other files. A candidate passes if Dafny verifies it under the unchanged contract and all concrete outputs agree with the independent oracle across the declared finite input domain. The log also tracks when an accepted proof repair changed executable code. The editable subset covers arithmetic, comparisons, Boolean expressions and conditionals.
 
@@ -42,35 +43,32 @@ The last command restores known reference expressions to exercise the full pipel
 
 ### DeepSeek API
 
-Use `deepseek-flash` for an API-based pilot. With the official DeepSeek endpoint, the runner disables thinking mode, sets temperature to zero, and records both settings in the run protocol. Both feedback arms use the same settings. The cloud run uses the bundled benchmark and audit, Python and Dafny. [DeepSeek model and endpoint](https://api-docs.deepseek.com/) · [Chat Completions parameters](https://api-docs.deepseek.com/api/create-chat-completion/).
+Use `deepseek-flash` for an API-based pilot. By default, with the official DeepSeek endpoint, the runner disables thinking mode, sets temperature to zero, and records both settings in the run protocol. Pass --minimal-thinking to use DeepSeek's lowest enabled reasoning effort (low). All three conditions use the same settings. The cloud run uses the bundled benchmark and audit, Python and Dafny. [DeepSeek model and endpoint](https://api-docs.deepseek.com/) · [Chat Completions parameters](https://api-docs.deepseek.com/api/create-chat-completion/).
 
-In Windows PowerShell, run these commands from the repository root. If Dafny is installed outside the locations described above, set `$env:DAFNY_PATH` to the full path to its executable first.
+1. On a fresh Windows checkout, extract the [Dafny 4.11.0 Windows x64 archive](https://github.com/dafny-lang/dafny/releases/download/v4.11.0/dafny-4.11.0-x64-windows-2022.zip) into `.tools/dafny-4.11.0/`. The runner automatically finds `.tools/dafny-4.11.0/dafny/Dafny.exe`.
 
-```powershell
-$env:REPAIR_API_BASE = 'https://api.deepseek.com'
-$env:REPAIR_API_KEY = [System.Net.NetworkCredential]::new('', (Read-Host 'DeepSeek API key' -AsSecureString)).Password
-python -m repairlab run --suite pilot --audit results/pilot-audit.json --out runs/pilot-deepseek --model deepseek-flash
-```
+2. Open or create `.env` beside this README and fill in your DeepSeek API key. Git ignores both `.env` and `.tools/`. Use a fresh terminal if you previously set `REPAIR_API_BASE` in your shell. An explicit shell endpoint selects the shell's credentials for that run.
 
-In Bash, set the same variables with a hidden key prompt and run the pilot.
+   ```dotenv
+   REPAIR_API_BASE=https://api.deepseek.com
+   REPAIR_API_KEY=your-deepseek-api-key
+   ```
 
-```bash
-export REPAIR_API_BASE=https://api.deepseek.com
-read -rsp 'DeepSeek API key: ' REPAIR_API_KEY
-printf '\n'
-export REPAIR_API_KEY
-python3 -m repairlab run --suite pilot --audit results/pilot-audit.json --out runs/pilot-deepseek --model deepseek-flash
-```
+3. Run the pilot from the repository root. It runs eight cases in all three conditions, makes at most 56 model requests and writes `summary.json` in the output folder.
 
-The pilot runs eight cases in both arms and makes at most 48 model requests. Its summary is written to `runs/pilot-deepseek/summary.json`. If Dafny's version check fails, install the pinned 4.11.0 release and verify which executable the runner is using. Keep the key in your terminal session. To run the formal suite after the pilot, use a different output folder.
+   ```powershell
+   python -m repairlab run --suite pilot --audit results/pilot-audit.json --out runs/pilot-deepseek --model deepseek-flash
+   ```
 
-```powershell
-python -m repairlab run --suite formal --audit results/formal-audit.json --out runs/formal-deepseek --model deepseek-flash
-```
+4. After reviewing the pilot, run the formal suite. Choose a fresh output folder for each new experiment. Reuse the same folder to resume an interrupted run.
+
+   ```powershell
+   python -m repairlab run --suite formal --audit results/formal-audit.json --out runs/formal-deepseek --model deepseek-flash
+   ```
 
 ### Local Qwen model on Windows
 
-To run local inference, obtain the pinned llama.cpp Vulkan build and Qwen2.5-Coder-7B-Instruct weights for `.tools/local-model/`. Use a Windows x64 machine with a suitable Vulkan GPU and enough available memory for the model and its context. The launcher starts the service on `http://127.0.0.1:18124/v1` with model ID `qwen2.5-coder-7b-instruct-q4-k-m`, checks the model ID through the API, runs the chosen suite, and stops the service when the command ends. It uses greedy decoding, an 8,192-token context, and the same settings for both arms. The run folder records the model revision, weight checksum and decoder settings. Pass a fresh output directory to run new trials and preserve the archived results.
+To run local inference, obtain the pinned llama.cpp Vulkan build and Qwen2.5-Coder-7B-Instruct weights for `.tools/local-model/`. Use a Windows x64 machine with a suitable Vulkan GPU and enough available memory for the model and its context. The launcher starts the service on `http://127.0.0.1:18124/v1` with model ID `qwen2.5-coder-7b-instruct-q4-k-m`, checks the model ID through the API, runs the chosen suite, and stops the service when the command ends. It uses greedy decoding, an 8,192-token context, and the same settings in every condition. The run folder records the model revision, weight checksum and decoder settings. Pass a fresh output directory to run new trials and preserve the archived results.
 
 ```powershell
 & .\run-local-model.ps1 -Suite pilot -OutputDirectory runs/pilot-reproduction
@@ -89,12 +87,19 @@ python -m repairlab run --suite formal --audit results/formal-audit.json --out r
 python -m repairlab summarize runs/formal-model
 ```
 
-Review the model pilot before launching the formal suite. The default formal run makes 200 arm runs and at most 600 model calls. Use the same command and output directory to resume after an interrupted run. The runner resumes completed arms using their original protocol. Run only one process per output directory.
+Review the model pilot before launching the formal suite. A fresh formal run has 300 trials and at most 700 model calls. Previously recorded two-condition runs resume and summarize under their original protocol. Use a fresh output folder to include the baseline. Use the same command and output directory to resume after an interrupted run. The runner resumes completed arms using their original protocol. Run only one process per output directory.
 
 ## Outputs
 
+Each completed `python -m repairlab run` writes a standalone `report.html` alongside `summary.json`. Open the HTML file in a browser to compare repair acceptance rates overall and for code and proof defects. To generate the chart from a saved or interrupted run, use the run folder as the argument:
+
+```powershell
+python -m repairlab summarize runs/formal-qwen25-coder-7b-v2
+Invoke-Item runs/formal-qwen25-coder-7b-v2/report.html
+```
+
 - `benchmark/pilot/` and `benchmark/formal/` contain generated model-visible tasks and separate grading metadata.
 - `results/` contains local verifier and replay evidence. See [validation results](results/README.md).
-- Run folders record the protocol, completed arm logs and a paired summary. The summary includes complete, partial and unstarted pairs, success rates, the direction of each unmatched success, attempts, wall-clock time and token usage when reported. Code and proof results are reported separately. The subgroup with an initial counterexample available lets readers inspect the effect where the intervention was delivered.
+- Run folders record the protocol, completed arm logs and a paired summary. For new runs, the chart uses cases with all three conditions complete and reports first-attempt counts for an equal-budget comparison. The summary includes progress counts, success rates, the direction of each unmatched success, attempts, wall-clock time and token usage when reported. Code and proof results are reported separately. The subgroup with an initial counterexample available lets readers inspect the effect where the intervention was delivered.
 
 The primary outcome is the paired difference in acceptance rate, in percentage points. Read it alongside the counts where only one arm succeeded. Report code and proof subsets and group related variants by base method. Time includes verifier and extraction work, model calls and final output replay. Missing provider token usage is recorded as unavailable.
