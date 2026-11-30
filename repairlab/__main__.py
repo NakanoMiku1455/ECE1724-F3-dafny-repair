@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .cases import make_cases, save_cases, suite_digest
 from .dafny import Dafny
-from .experiment import ChatClient, audit_suite, evaluate, json_file, read_runs
+from .experiment import MAX_OUTPUT_TOKENS, ChatClient, audit_suite, evaluate, json_file, read_runs
 from .report import write_report
 
 
@@ -38,7 +38,7 @@ def main() -> int:
     mode.add_argument("--demo", action="store_true", help="Restore known correct expressions; validates plumbing only.")
     run.add_argument("--attempts", type=bounded_int(1, 3), default=3)
     run.add_argument("--repetitions", type=bounded_int(1, 10), default=1)
-    run.add_argument("--max-tokens", type=bounded_int(64, 8192), default=1200)
+    run.add_argument("--max-tokens", type=bounded_int(64, MAX_OUTPUT_TOKENS), default=MAX_OUTPUT_TOKENS)
     run.add_argument("--seed", type=int, default=1724)
     run.add_argument("--minimal-thinking", action="store_true", help="Use DeepSeek's lowest enabled reasoning effort.")
     report = commands.add_parser("summarize", help="Compare conditions on completed cases and report progress.")

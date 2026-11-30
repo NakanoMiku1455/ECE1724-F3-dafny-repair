@@ -23,8 +23,12 @@ from .dafny import Dafny, Verification, model_arguments
 FEEDBACK_ARMS = ("diagnostic", "counterexample")
 V3_ARMS = ("source_only", *FEEDBACK_ARMS)
 GENERATED_ARM = "generated_counterexample"
-ARMS = (*V3_ARMS, GENERATED_ARM)
-PROTOCOL_VERSION = 4
+V4_ARMS = (*V3_ARMS, GENERATED_ARM)
+COUNTEREXAMPLE_ONLY = "counterexample_only"
+ARMS = (*V4_ARMS, COUNTEREXAMPLE_ONLY)
+PROTOCOL_VERSION = 8
+MAX_OUTPUT_TOKENS = 1200
+RESOURCE_LIMIT_PROMPT = "You must output an answer in less than 1200 tokens"
 EDIT_INSTRUCTIONS = """You may edit only the executable or proof expressions at the listed lines. Preserve the public specification and all other text. Reply with a JSON object of the form {"edits":{"7":"x + 1"}}. Keys are displayed source line numbers. For example, if line 7 contains `r := x;` and it should assign `x + 1`, use the JSON above. You may edit multiple listed lines. Use existing variables and ordinary Dafny integer, Boolean and conditional expressions."""
 SYSTEM_PROMPT = "Repair a small Dafny method. Use the verifier feedback. " + EDIT_INSTRUCTIONS
 SOURCE_ONLY_PROMPT = "Modify the Dafny method so its proof verifies. " + EDIT_INSTRUCTIONS
@@ -36,6 +40,7 @@ GENERATE_PROMPT = (
     "proof state from a reachable execution. If you cannot find a witness, say so. Do not propose edits."
 )
 GENERATED_CONTEXT = "Your proposed counterexample is unverified. Consider it when repairing the method:"
+COUNTEREXAMPLE_ONLY_CONTEXT = "Here's a counter example an expert found to the proof and this code: {counterexample}, fix the function with that."
 
 
 def json_file(destination: Path, value) -> None:
@@ -136,6 +141,8 @@ class ChatClient:
     """Small adapter for an explicitly configured OpenAI-compatible endpoint."""
 
     def __init__(self, model: str, max_tokens: int, minimal_thinking: bool = False):
+        if not 1 <= max_tokens <= MAX_OUTPUT_TOKENS:
+            raise ValueError(f"Output token limit must be between 1 and {MAX_OUTPUT_TOKENS}.")
         self.model = model
         self.max_tokens = max_tokens
         base_url, self.api_key = api_settings()
@@ -200,9 +207,9 @@ def model_prompt(case: Case, source: str, feedback: str | None) -> str:
 
 
 def run_case(dafny: Dafny, case: Case, arm: str, client: ChatClient | None,
-             attempt_limit: int, repetition: int) -> dict:
+             attempt_limit: int, repetition: int, output_instruction: str = RESOURCE_LIMIT_PROMPT) -> dict:
     started = time.monotonic()
-    exposed = arm == "counterexample"
+    exposed = arm in ("counterexample", COUNTEREXAMPLE_ONLY)
     source = case.source
     initial = dafny.verify(source, exposed)
     if initial.status != "verification_failure":
@@ -212,14 +219,13 @@ def run_case(dafny: Dafny, case: Case, arm: str, client: ChatClient | None,
     generation = None
     if arm in ("source_only", GENERATED_ARM):
         attempt_limit = 1
-        feedback = None
-        system_prompt = SOURCE_ONLY_PROMPT
-    else:
-        feedback = initial.feedback()
-        system_prompt = SYSTEM_PROMPT
+    system_prompt = SYSTEM_PROMPT if arm in FEEDBACK_ARMS else SOURCE_ONLY_PROMPT
+    verification = initial
+    edit_feedback = None
     messages = [{"role": "system", "content": system_prompt}]
+    suffix = f"\n\n{output_instruction}" if output_instruction else ""
     if arm == GENERATED_ARM:
-        prompt = model_prompt(case, source, None)
+        prompt = model_prompt(case, source, None) + suffix
         model_started = time.monotonic()
         if client is None:
             proposal = Reply("Reference replay demo: no model-generated witness.")
@@ -229,9 +235,13 @@ def run_case(dafny: Dafny, case: Case, arm: str, client: ChatClient | None,
         generation = {"prompt": prompt, "reply": proposal.text, "model_seconds": time.monotonic() - model_started,
                       "input_tokens": proposal.input_tokens, "output_tokens": proposal.output_tokens}
     for i in range(1, attempt_limit + 1):
+        feedback = (edit_feedback or verification.feedback()) if arm in FEEDBACK_ARMS else None
         prompt = model_prompt(case, source, feedback)
+        if arm == COUNTEREXAMPLE_ONLY and verification.counterexample:
+            prompt += "\n\n" + COUNTEREXAMPLE_ONLY_CONTEXT.format(counterexample=verification.counterexample)
         if generation is not None:
             prompt += f"\n\n{GENERATED_CONTEXT}\n{generation['reply']}"
+        prompt += suffix
         messages.append({"role": "user", "content": prompt})
         model_started = time.monotonic()
         if client is None:
@@ -247,14 +257,14 @@ def run_case(dafny: Dafny, case: Case, arm: str, client: ChatClient | None,
         try:
             source = case.edited_source(source, parse_edits(reply.text))
         except ValueError as exc:
-            feedback = f"Edit rejected: {exc}"
+            edit_feedback = f"Edit rejected: {exc}"
             attempt["status"] = "invalid_edit"
             continue
-        v = dafny.verify(source, exposed)
-        attempt["verification"] = asdict(v)
-        attempt["status"] = v.status
-        feedback = v.feedback()
-        if v.status != "verified":
+        verification = dafny.verify(source, exposed)
+        attempt["verification"] = asdict(verification)
+        attempt["status"] = verification.status
+        edit_feedback = None
+        if verification.status != "verified":
             continue
         replay_started = time.monotonic()
         values = dafny.replay(case, source)
@@ -264,7 +274,7 @@ def run_case(dafny: Dafny, case: Case, arm: str, client: ChatClient | None,
             success = True
             break
         attempt["status"] = "failed_behavior_check"
-        feedback = "Verification passed, but grading found a behavioral mismatch."
+        edit_feedback = "Verification passed, but grading found a behavioral mismatch."
     record = {"id": case.id, "kind": case.kind, "base_id": case.base_id, "family": case.family,
               "arm": arm, "rep": repetition, "success": success, "initial": asdict(initial),
               "attempts": attempts, "seconds": time.monotonic() - started, "final_source": source,
@@ -282,7 +292,7 @@ def read_runs(log: Path) -> list[dict]:
 
 def evaluate(dafny: Dafny, cases: list[Case], out: Path, client: ChatClient | None,
              attempt_limit: int, repetitions: int, seed: int) -> list[dict]:
-    meta = {"protocol_version": PROTOCOL_VERSION, "suite_sha256": suite_digest(cases),
+    meta = {"suite_sha256": suite_digest(cases),
             "case_count": len(cases), "dafny": dafny.version, "python": platform.python_version(),
             "mode": "model" if client else "reference_replay_demo",
             "model": client.model if client else None, "api_base": client.base_url if client else None,
@@ -298,14 +308,22 @@ def evaluate(dafny: Dafny, cases: list[Case], out: Path, client: ChatClient | No
     # Archived runs retain their original arms and shuffle order.
     version = saved["protocol_version"] if saved else PROTOCOL_VERSION
     meta["protocol_version"] = version
-    if version not in (2, 3, PROTOCOL_VERSION):
+    arms_by_version = {2: FEEDBACK_ARMS, 3: V3_ARMS, 4: V4_ARMS, 5: ARMS, 7: ARMS, 8: ARMS}
+    if version not in arms_by_version:
         raise ValueError(f"Unsupported protocol version {version}.")
     if version >= 3:
-        meta.update(arms=list(V3_ARMS if version == 3 else ARMS),
+        meta.update(arms=list(arms_by_version[version]),
                     source_only_system_prompt=SOURCE_ONLY_PROMPT, source_only_attempts=1)
-    if version == PROTOCOL_VERSION:
+    if version >= 4:
         meta.update(generation_system_prompt=GENERATE_PROMPT, generated_repair_context=GENERATED_CONTEXT,
                     generated_counterexample_attempts=1)
+    if version >= 5:
+        meta.update(counterexample_only_system_prompt=SOURCE_ONLY_PROMPT,
+                    counterexample_only_context=COUNTEREXAMPLE_ONLY_CONTEXT)
+    if version == 7:
+        meta["output_instruction"] = "due to resource limit, you must output in less than 1200 tokens"
+    elif version >= 8:
+        meta["output_instruction"] = RESOURCE_LIMIT_PROMPT
     if saved is not None and saved != meta:
         raise ValueError("This output folder already contains a different protocol. Use a fresh folder.")
     if not meta_path.exists():
@@ -322,7 +340,7 @@ def evaluate(dafny: Dafny, cases: list[Case], out: Path, client: ChatClient | No
     for case, rep, arm in queue:
         if (case.id, rep, arm) in done:
             continue
-        record = run_case(dafny, case, arm, client, attempt_limit, rep)
+        record = run_case(dafny, case, arm, client, attempt_limit, rep, meta.get("output_instruction", ""))
         # Only completed arms are appended. If infrastructure fails, rerun with the same protocol.
         with log.open("a", encoding="utf-8") as file:
             file.write(json.dumps(record) + "\n")

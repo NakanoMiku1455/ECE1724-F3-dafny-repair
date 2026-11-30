@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dafny repair results | granite-4.2-8b-Q3_K_XL</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; background: #f7f8fa; color: #172c39; font: 1rem/1.5 Inter, "Segoe UI", sans-serif }
+main { max-width: 48rem; margin: auto; padding: 2rem clamp(1rem, 5vw, 3rem) }
+h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: .75rem 0 .25rem; line-height: 1.15 }
+header p { margin: .3rem 0; overflow-wrap: anywhere }
+section { margin: 1.25rem 0; padding: 1rem 1.25rem; background: white; border: 1px solid #d4dde2; border-radius: .5rem }
+h2 { margin: 0; font-size: 1.2rem }
+.row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; margin: .85rem 0 .45rem }
+strong { font-variant-numeric: tabular-nums }
+.track { width: 100%; height: .8rem; background: #e8eef1 }
+.bar { display: block; height: 100% }
+.source_only { background: #795780 }
+.diagnostic { background: #476994 }
+.counterexample { background: #00786d }
+.counterexample_only { background: #805d15 }
+.generated_counterexample { background: #ac581b }
+</style></head><body><main><header>
+<h1>Dafny repair acceptance rate</h1>
+<p>granite-4.2-8b-Q3_K_XL &middot; formal-granite-4.2-8b-Q3_K_XL-v5</p>
+<p>100 of 100 sets complete
+&middot; 0 partial &middot; 0 unstarted</p>
+<p>Bars show the percentage of completed sets with an accepted repair in each condition. Each set contains all 5 conditions for one case and repetition. The feedback conditions allow up to 3 attempts. The LLM counterexample condition uses one proposal call followed by one repair call.</p>
+</header>
+<section><h2>All defects</h2><div class="row"><span>Source only (one attempt)</span><strong>70 / 100 (70.0%)</strong><div class="track" aria-hidden="true"><span class="bar source_only" style="width:70.000000%"></span></div></div><div class="row"><span>Diagnostics</span><strong>87 / 100 (87.0%) &middot; first attempt: 78 / 100</strong><div class="track" aria-hidden="true"><span class="bar diagnostic" style="width:87.000000%"></span></div></div><div class="row"><span>Diagnostics + counterexample</span><strong>87 / 100 (87.0%) &middot; first attempt: 70 / 100</strong><div class="track" aria-hidden="true"><span class="bar counterexample" style="width:87.000000%"></span></div></div><div class="row"><span>LLM counterexample first (one repair attempt)</span><strong>31 / 100 (31.0%)</strong><div class="track" aria-hidden="true"><span class="bar generated_counterexample" style="width:31.000000%"></span></div></div><div class="row"><span>Dafny counterexample only</span><strong>56 / 100 (56.0%) &middot; first attempt: 52 / 100</strong><div class="track" aria-hidden="true"><span class="bar counterexample_only" style="width:56.000000%"></span></div></div><p>Generating a counterexample first changed acceptance by -39.0 percentage points versus source only. Only the generated-counterexample condition fixed 8 cases. Only source-only repair fixed 47 cases.</p></section>
+<section><h2>Code defects</h2><div class="row"><span>Source only (one attempt)</span><strong>34 / 50 (68.0%)</strong><div class="track" aria-hidden="true"><span class="bar source_only" style="width:68.000000%"></span></div></div><div class="row"><span>Diagnostics</span><strong>47 / 50 (94.0%) &middot; first attempt: 44 / 50</strong><div class="track" aria-hidden="true"><span class="bar diagnostic" style="width:94.000000%"></span></div></div><div class="row"><span>Diagnostics + counterexample</span><strong>49 / 50 (98.0%) &middot; first attempt: 43 / 50</strong><div class="track" aria-hidden="true"><span class="bar counterexample" style="width:98.000000%"></span></div></div><div class="row"><span>LLM counterexample first (one repair attempt)</span><strong>17 / 50 (34.0%)</strong><div class="track" aria-hidden="true"><span class="bar generated_counterexample" style="width:34.000000%"></span></div></div><div class="row"><span>Dafny counterexample only</span><strong>26 / 50 (52.0%) &middot; first attempt: 24 / 50</strong><div class="track" aria-hidden="true"><span class="bar counterexample_only" style="width:52.000000%"></span></div></div><p>Generating a counterexample first changed acceptance by -34.0 percentage points versus source only. Only the generated-counterexample condition fixed 5 cases. Only source-only repair fixed 22 cases.</p></section>
+<section><h2>Proof defects</h2><div class="row"><span>Source only (one attempt)</span><strong>36 / 50 (72.0%)</strong><div class="track" aria-hidden="true"><span class="bar source_only" style="width:72.000000%"></span></div></div><div class="row"><span>Diagnostics</span><strong>40 / 50 (80.0%) &middot; first attempt: 34 / 50</strong><div class="track" aria-hidden="true"><span class="bar diagnostic" style="width:80.000000%"></span></div></div><div class="row"><span>Diagnostics + counterexample</span><strong>38 / 50 (76.0%) &middot; first attempt: 27 / 50</strong><div class="track" aria-hidden="true"><span class="bar counterexample" style="width:76.000000%"></span></div></div><div class="row"><span>LLM counterexample first (one repair attempt)</span><strong>14 / 50 (28.0%)</strong><div class="track" aria-hidden="true"><span class="bar generated_counterexample" style="width:28.000000%"></span></div></div><div class="row"><span>Dafny counterexample only</span><strong>30 / 50 (60.0%) &middot; first attempt: 28 / 50</strong><div class="track" aria-hidden="true"><span class="bar counterexample_only" style="width:60.000000%"></span></div></div><p>Generating a counterexample first changed acceptance by -44.0 percentage points versus source only. Only the generated-counterexample condition fixed 3 cases. Only source-only repair fixed 25 cases.</p></section>
+</main></body></html>

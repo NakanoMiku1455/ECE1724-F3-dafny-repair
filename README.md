@@ -12,10 +12,17 @@ Start with the [results report](results/README.md). The repository includes the 
 | LLM counterexample first | The same source, plus the model's own proposed counterexample |
 | Diagnostics | Standard Dafny verifier output |
 | Diagnostics + counterexample | The same output plus the native potential counterexample when available |
+| Dafny counterexample only | Numbered method, editable lines and Dafny's potential counterexample when available |
 
 Each condition starts from the same buggy method with fixed preconditions and postconditions. The source-only baseline sees the numbered method, the editable lines and the repair instructions. It submits one answer. The LLM counterexample condition first asks the same model to reason from the source and contract alone. It can propose a legal input and failing execution, describe an abstract state that exposes a proof gap, or report that it found no witness. Its reply is logged verbatim and supplied as an unverified hypothesis alongside the original method for one repair attempt. The paired comparison with source only measures the effect of that extra model call, including its time and tokens.
 
-The two verifier-feedback conditions receive the task description and standard Dafny diagnostics, with up to three repair attempts. The native counterexample condition also receives Dafny's potential counterexample when available. Model history is isolated across conditions and all calls use the same completion-token cap. All candidates are graded by the same verifier and replay checks. The run order is shuffled with a recorded seed, and extraction time is included in runtime.
+The diagnostics and diagnostics + counterexample conditions receive the task description and standard Dafny diagnostics. The latter also receives Dafny's potential counterexample when available. The Dafny counterexample only condition appends the raw counterexample to the numbered method using the prompt below. If extraction yields no counterexample for the current code, that turn contains only the numbered method and editable lines. All three conditions allow up to three repair attempts.
+
+```text
+Here's a counter example an expert found to the proof and this code: <counter example>, fix the function with that.
+```
+
+Model history is isolated across conditions and all calls use the same completion-token cap. All candidates are graded by the same verifier and replay checks. The run order is shuffled with a recorded seed, and extraction time is included in runtime.
 
 The model receives a line-numbered method and may replace expressions at listed executable or proof lines. It receives no defect label, reference implementation, oracle inputs, changed-line metadata or other files. A candidate passes if Dafny verifies it under the unchanged contract and all concrete outputs agree with the independent oracle across the declared finite input domain. The log also tracks when an accepted proof repair changed executable code. The editable subset covers arithmetic, comparisons, Boolean expressions and conditionals.
 
@@ -57,7 +64,7 @@ Use `deepseek-flash` for an API-based pilot. By default, with the official DeepS
    REPAIR_API_KEY=your-deepseek-api-key
    ```
 
-3. Run the pilot from the repository root. A fresh run evaluates eight cases in four conditions, makes at most 72 model requests and writes `summary.json` in the output folder.
+3. Run the pilot from the repository root. A fresh run evaluates eight cases in five conditions, makes at most 96 model requests and writes `summary.json` in the output folder.
 
    ```powershell
    python -m repairlab run --suite pilot --audit results/pilot-audit.json --out runs/pilot-deepseek --model deepseek-flash
@@ -80,6 +87,36 @@ To run local inference, obtain the pinned llama.cpp Vulkan build and Qwen2.5-Cod
 
 For a checkout without the bundled files, extract the b12359 Windows x64 Vulkan archive into `.tools/local-model/llama-b12359/` and save the pinned `qwen2.5-coder-7b-instruct-q4_k_m.gguf` in `.tools/local-model/`. The script defaults to the first Vulkan device. Use `-Device` to choose a different device from the output of `llama-server.exe --list-devices`. [llama.cpp b12359](https://github.com/ggml-org/llama.cpp/releases/tag/b12359) · [Pinned Qwen weights](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/blob/13fb94bfda8c8cf22497dc57b78f391a9acb426a/qwen2.5-coder-7b-instruct-q4_k_m.gguf).
 
+### Local Granite and Gemma experiments
+
+To download both pinned GGUFs, run these commands from the repo root with Python 3.10+:
+
+```sh
+python -m pip install huggingface_hub
+python download_models.py
+```
+
+The files are saved in `.tools/local-model/`, which Git ignores. To run experiments, install Dafny 4.11.0 and a llama.cpp build with support for Granite 4.2 and Gemma 4. Put `llama-server` on your PATH or set `LLAMA_SERVER` to its executable. Run these commands in Bash (including Git Bash on Windows). Set `PYTHON` to choose a specific Python interpreter.
+
+```sh
+bash run-experiments.sh granite   # formal suite with Granite Q3_K_XL
+bash run-experiments.sh gemma     # formal suite with Gemma UD-Q3_K_XL
+bash run-experiments.sh all       # both models, one at a time (default)
+```
+
+The launcher reuses the repo-local weights and downloads the selected model on first use if needed. Allow about 5.11 GB for Granite and 6.02 GB for Gemma. [Granite weights](https://huggingface.co/bartowski/granite-4.2-8b-GGUF/blob/a592100df8fe4931c7cffbac7b28e8176a1d52da/granite-4.2-8b-Q3_K_XL.gguf) · [Gemma weights](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/blob/fc034cfff751157913579611efad8462ac1be606/gemma-4-12b-it-UD-Q3_K_XL.gguf).
+
+The script runs the formal suite for each selected model. RepairLab runs all five conditions for each of the 100 cases, producing 500 records per model. Each report is saved in `runs/formal-<model-and-quant>-v8/report.html`. Rerun the same command to resume, or use `--output-root runs/replication` for a fresh experiment. The server listens on loopback at port 18124 and exits after the suite finishes.
+
+The launcher sets minimal reasoning for Granite and Gemma with `--reasoning-effort minimal --reasoning off --reasoning-budget 0`. Both models use a 1,200-token completion limit and an 8,192-token context. In v8, each counterexample proposal and repair request ends with “You must output an answer in less than 1200 tokens”. Gemma uses temperature 1.0, top-p 0.95, and top-k 64. Each output directory records the server arguments and model revision in `local-model.json` and the completion limit and prompt instruction in `protocol.json`. [Google's Gemma sampling guidance](https://huggingface.co/google/gemma-4-12B-it#1-sampling-parameters)
+
+To serve a model interactively or run only one suite from PowerShell or Bash:
+
+```sh
+python run-local-model.py gemma --port 18125
+python run-local-model.py granite --suites pilot
+```
+
 ### Other API providers
 
 The default remote endpoint is OpenAI and accepts `OPENAI_API_KEY` or `REPAIR_API_KEY`. For another OpenAI-compatible remote endpoint, set `REPAIR_API_BASE` to its base URL including any `/v1` suffix and set `REPAIR_API_KEY`. The client sends `max_tokens` to DeepSeek and loopback endpoints and `max_completion_tokens` to other remote endpoints. Replace `MODEL_ID` with the exact model ID served by that endpoint.
@@ -90,7 +127,7 @@ python -m repairlab run --suite formal --audit results/formal-audit.json --out r
 python -m repairlab summarize runs/formal-model
 ```
 
-Review the model pilot before launching the formal suite. With default budgets, a fresh formal run has 400 trials and at most 900 model calls. Use a fresh output folder to include the LLM counterexample condition. Two- and three-condition runs resume and summarize under their original protocols. Use the same command and output directory to resume an interrupted run. Run only one process per output directory.
+Review the model pilot before launching the formal suite. With default budgets, a fresh formal run has 500 trials and at most 1,200 model calls. Use a fresh output folder to include the Dafny counterexample only condition. Existing runs resume and summarize under their original protocols. Use the same command and output directory to resume an interrupted run. Run only one process per output directory.
 
 ## Outputs
 

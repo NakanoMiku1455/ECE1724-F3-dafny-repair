@@ -3,7 +3,7 @@
 from html import escape
 from pathlib import Path
 
-from .experiment import GENERATED_ARM, json_file, summarize
+from .experiment import COUNTEREXAMPLE_ONLY, GENERATED_ARM, json_file, summarize
 
 
 def performance_chart(summary: dict) -> str:
@@ -14,6 +14,7 @@ def performance_chart(summary: dict) -> str:
         rows = []
         labels = {"source_only": "Source only (one attempt)", "diagnostic": "Diagnostics",
                   "counterexample": "Diagnostics + counterexample",
+                  COUNTEREXAMPLE_ONLY: "Dafny counterexample only",
                   GENERATED_ARM: "LLM counterexample first (one repair attempt)"}
         for arm, scores in result["arms"].items():
             label = labels[arm]
@@ -68,6 +69,7 @@ strong {{ font-variant-numeric: tabular-nums }}
 .source_only {{ background: #795780 }}
 .diagnostic {{ background: #476994 }}
 .counterexample {{ background: #00786d }}
+.counterexample_only {{ background: #805d15 }}
 .generated_counterexample {{ background: #ac581b }}
 </style></head><body><main><header>
 <h1>Dafny repair acceptance rate</h1>
