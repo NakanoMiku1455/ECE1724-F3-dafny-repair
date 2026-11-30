@@ -1,0 +1,454 @@
+{
+  "by_base": {
+    "Advance1": {
+      "lift_pp": 0.0,
+      "pairs": 4
+    },
+    "Advance2": {
+      "lift_pp": -25.0,
+      "pairs": 4
+    },
+    "Advance3": {
+      "lift_pp": 25.0,
+      "pairs": 4
+    },
+    "CapLower1": {
+      "lift_pp": 0.0,
+      "pairs": 4
+    },
+    "CapLower2": {
+      "lift_pp": 0.0,
+      "pairs": 4
+    },
+    "CapLower3": {
+      "lift_pp": 0.0,
+      "pairs": 4
+    },
+    "CapUpper1": {
+      "lift_pp": 0.0,
+      "pairs": 4
+    },
+    "CapUpper2": {
+      "lift_pp": 0.0,
+      "pairs": 4
+    },
+    "CapUpper3": {
+      "lift_pp": 0.0,
+      "pairs": 4
+    },
+    "OddSum1": {
+      "lift_pp": 25.0,
+      "pairs": 4
+    },
+    "OddSum2": {
+      "lift_pp": 0.0,
+      "pairs": 4
+    },
+    "OddSum3": {
+      "lift_pp": 0.0,
+      "pairs": 4
+    },
+    "ScaledMaximum1": {
+      "lift_pp": 0.0,
+      "pairs": 4
+    },
+    "ScaledMaximum2": {
+      "lift_pp": 0.0,
+      "pairs": 4
+    },
+    "ScaledMaximum3": {
+      "lift_pp": 0.0,
+      "pairs": 4
+    },
+    "ShiftedDistance1": {
+      "lift_pp": 0.0,
+      "pairs": 4
+    },
+    "ShiftedDistance2": {
+      "lift_pp": 0.0,
+      "pairs": 4
+    },
+    "ShiftedDistance3": {
+      "lift_pp": 0.0,
+      "pairs": 4
+    },
+    "ShiftedSum1": {
+      "lift_pp": -25.0,
+      "pairs": 4
+    },
+    "ShiftedSum2": {
+      "lift_pp": 0.0,
+      "pairs": 4
+    },
+    "ShiftedSum3": {
+      "lift_pp": 25.0,
+      "pairs": 4
+    },
+    "ShiftedSum4": {
+      "lift_pp": 0.0,
+      "pairs": 4
+    },
+    "TieredCharge1": {
+      "lift_pp": 0.0,
+      "pairs": 4
+    },
+    "TieredCharge2": {
+      "lift_pp": 0.0,
+      "pairs": 4
+    },
+    "TieredCharge3": {
+      "lift_pp": 0.0,
+      "pairs": 4
+    }
+  },
+  "complete_sets": 100,
+  "expected_sets": 100,
+  "groups": {
+    "all": {
+      "arms": {
+        "counterexample": {
+          "accepted_with_code_change": 49,
+          "calls_with_usage": 216,
+          "first_attempt_successes": 1,
+          "input_tokens_reported": 247302,
+          "mean_attempts": 2.16,
+          "mean_extraction_seconds": 1.3759305450110697,
+          "mean_runtime_seconds": 9.306189945990917,
+          "output_tokens_reported": 77223,
+          "success_rate": 0.88,
+          "successes": 88
+        },
+        "counterexample_only": {
+          "accepted_with_code_change": 37,
+          "calls_with_usage": 249,
+          "first_attempt_successes": 0,
+          "input_tokens_reported": 309389,
+          "mean_attempts": 2.49,
+          "mean_extraction_seconds": 1.4242259330081288,
+          "mean_runtime_seconds": 10.382439370001666,
+          "output_tokens_reported": 96992,
+          "success_rate": 0.62,
+          "successes": 62
+        },
+        "diagnostic": {
+          "accepted_with_code_change": 49,
+          "calls_with_usage": 211,
+          "first_attempt_successes": 5,
+          "input_tokens_reported": 198363,
+          "mean_attempts": 2.11,
+          "mean_extraction_seconds": 0.0,
+          "mean_runtime_seconds": 7.633707273997134,
+          "output_tokens_reported": 74354,
+          "success_rate": 0.87,
+          "successes": 87
+        },
+        "generated_counterexample": {
+          "accepted_with_code_change": 22,
+          "calls_with_usage": 200,
+          "first_attempt_successes": 31,
+          "input_tokens_reported": 168141,
+          "mean_attempts": 1.0,
+          "mean_extraction_seconds": 0.0,
+          "mean_runtime_seconds": 11.36186889200122,
+          "output_tokens_reported": 152659,
+          "success_rate": 0.31,
+          "successes": 31
+        },
+        "source_only": {
+          "accepted_with_code_change": 16,
+          "calls_with_usage": 100,
+          "first_attempt_successes": 16,
+          "input_tokens_reported": 32006,
+          "mean_attempts": 1.0,
+          "mean_extraction_seconds": 0.0,
+          "mean_runtime_seconds": 4.388948233999545,
+          "output_tokens_reported": 47212,
+          "success_rate": 0.16,
+          "successes": 16
+        }
+      },
+      "both_success": 84,
+      "counterexample_lift_pp": 1.0,
+      "counterexample_only_success": 4,
+      "diagnostics_only_success": 3,
+      "generated_vs_source_only": {
+        "both_success": 4,
+        "generated_success_alone": 27,
+        "lift_pp": 15.0,
+        "neither_success": 57,
+        "source_only_success_alone": 12
+      },
+      "initial_models": 100,
+      "neither_success": 9,
+      "pairs": 100
+    },
+    "code": {
+      "arms": {
+        "counterexample": {
+          "accepted_with_code_change": 48,
+          "calls_with_usage": 103,
+          "first_attempt_successes": 1,
+          "input_tokens_reported": 107754,
+          "mean_attempts": 2.06,
+          "mean_extraction_seconds": 1.1918117040139622,
+          "mean_runtime_seconds": 8.283554049995727,
+          "output_tokens_reported": 32440,
+          "success_rate": 0.96,
+          "successes": 48
+        },
+        "counterexample_only": {
+          "accepted_with_code_change": 36,
+          "calls_with_usage": 119,
+          "first_attempt_successes": 0,
+          "input_tokens_reported": 131760,
+          "mean_attempts": 2.38,
+          "mean_extraction_seconds": 1.3919018420181237,
+          "mean_runtime_seconds": 8.555098492009565,
+          "output_tokens_reported": 33780,
+          "success_rate": 0.72,
+          "successes": 36
+        },
+        "diagnostic": {
+          "accepted_with_code_change": 48,
+          "calls_with_usage": 99,
+          "first_attempt_successes": 5,
+          "input_tokens_reported": 82741,
+          "mean_attempts": 1.98,
+          "mean_extraction_seconds": 0.0,
+          "mean_runtime_seconds": 6.5051790459943,
+          "output_tokens_reported": 27650,
+          "success_rate": 0.96,
+          "successes": 48
+        },
+        "generated_counterexample": {
+          "accepted_with_code_change": 22,
+          "calls_with_usage": 100,
+          "first_attempt_successes": 22,
+          "input_tokens_reported": 81915,
+          "mean_attempts": 1.0,
+          "mean_extraction_seconds": 0.0,
+          "mean_runtime_seconds": 10.08724889599951,
+          "output_tokens_reported": 65450,
+          "success_rate": 0.44,
+          "successes": 22
+        },
+        "source_only": {
+          "accepted_with_code_change": 16,
+          "calls_with_usage": 50,
+          "first_attempt_successes": 16,
+          "input_tokens_reported": 16078,
+          "mean_attempts": 1.0,
+          "mean_extraction_seconds": 0.0,
+          "mean_runtime_seconds": 4.074516933998093,
+          "output_tokens_reported": 19113,
+          "success_rate": 0.32,
+          "successes": 16
+        }
+      },
+      "both_success": 46,
+      "counterexample_lift_pp": 0.0,
+      "counterexample_only_success": 2,
+      "diagnostics_only_success": 2,
+      "generated_vs_source_only": {
+        "both_success": 4,
+        "generated_success_alone": 18,
+        "lift_pp": 12.0,
+        "neither_success": 16,
+        "source_only_success_alone": 12
+      },
+      "initial_models": 50,
+      "neither_success": 0,
+      "pairs": 50
+    },
+    "initial_counterexample_available": {
+      "arms": {
+        "counterexample": {
+          "accepted_with_code_change": 49,
+          "calls_with_usage": 216,
+          "first_attempt_successes": 1,
+          "input_tokens_reported": 247302,
+          "mean_attempts": 2.16,
+          "mean_extraction_seconds": 1.3759305450110697,
+          "mean_runtime_seconds": 9.306189945990917,
+          "output_tokens_reported": 77223,
+          "success_rate": 0.88,
+          "successes": 88
+        },
+        "counterexample_only": {
+          "accepted_with_code_change": 37,
+          "calls_with_usage": 249,
+          "first_attempt_successes": 0,
+          "input_tokens_reported": 309389,
+          "mean_attempts": 2.49,
+          "mean_extraction_seconds": 1.4242259330081288,
+          "mean_runtime_seconds": 10.382439370001666,
+          "output_tokens_reported": 96992,
+          "success_rate": 0.62,
+          "successes": 62
+        },
+        "diagnostic": {
+          "accepted_with_code_change": 49,
+          "calls_with_usage": 211,
+          "first_attempt_successes": 5,
+          "input_tokens_reported": 198363,
+          "mean_attempts": 2.11,
+          "mean_extraction_seconds": 0.0,
+          "mean_runtime_seconds": 7.633707273997134,
+          "output_tokens_reported": 74354,
+          "success_rate": 0.87,
+          "successes": 87
+        },
+        "generated_counterexample": {
+          "accepted_with_code_change": 22,
+          "calls_with_usage": 200,
+          "first_attempt_successes": 31,
+          "input_tokens_reported": 168141,
+          "mean_attempts": 1.0,
+          "mean_extraction_seconds": 0.0,
+          "mean_runtime_seconds": 11.36186889200122,
+          "output_tokens_reported": 152659,
+          "success_rate": 0.31,
+          "successes": 31
+        },
+        "source_only": {
+          "accepted_with_code_change": 16,
+          "calls_with_usage": 100,
+          "first_attempt_successes": 16,
+          "input_tokens_reported": 32006,
+          "mean_attempts": 1.0,
+          "mean_extraction_seconds": 0.0,
+          "mean_runtime_seconds": 4.388948233999545,
+          "output_tokens_reported": 47212,
+          "success_rate": 0.16,
+          "successes": 16
+        }
+      },
+      "both_success": 84,
+      "counterexample_lift_pp": 1.0,
+      "counterexample_only_success": 4,
+      "diagnostics_only_success": 3,
+      "generated_vs_source_only": {
+        "both_success": 4,
+        "generated_success_alone": 27,
+        "lift_pp": 15.0,
+        "neither_success": 57,
+        "source_only_success_alone": 12
+      },
+      "initial_models": 100,
+      "neither_success": 9,
+      "pairs": 100
+    },
+    "proof": {
+      "arms": {
+        "counterexample": {
+          "accepted_with_code_change": 1,
+          "calls_with_usage": 113,
+          "first_attempt_successes": 0,
+          "input_tokens_reported": 139548,
+          "mean_attempts": 2.26,
+          "mean_extraction_seconds": 1.560049386008177,
+          "mean_runtime_seconds": 10.32882584198611,
+          "output_tokens_reported": 44783,
+          "success_rate": 0.8,
+          "successes": 40
+        },
+        "counterexample_only": {
+          "accepted_with_code_change": 1,
+          "calls_with_usage": 130,
+          "first_attempt_successes": 0,
+          "input_tokens_reported": 177629,
+          "mean_attempts": 2.6,
+          "mean_extraction_seconds": 1.456550023998134,
+          "mean_runtime_seconds": 12.209780247993768,
+          "output_tokens_reported": 63212,
+          "success_rate": 0.52,
+          "successes": 26
+        },
+        "diagnostic": {
+          "accepted_with_code_change": 1,
+          "calls_with_usage": 112,
+          "first_attempt_successes": 0,
+          "input_tokens_reported": 115622,
+          "mean_attempts": 2.24,
+          "mean_extraction_seconds": 0.0,
+          "mean_runtime_seconds": 8.762235501999967,
+          "output_tokens_reported": 46704,
+          "success_rate": 0.78,
+          "successes": 39
+        },
+        "generated_counterexample": {
+          "accepted_with_code_change": 0,
+          "calls_with_usage": 100,
+          "first_attempt_successes": 9,
+          "input_tokens_reported": 86226,
+          "mean_attempts": 1.0,
+          "mean_extraction_seconds": 0.0,
+          "mean_runtime_seconds": 12.636488888002932,
+          "output_tokens_reported": 87209,
+          "success_rate": 0.18,
+          "successes": 9
+        },
+        "source_only": {
+          "accepted_with_code_change": 0,
+          "calls_with_usage": 50,
+          "first_attempt_successes": 0,
+          "input_tokens_reported": 15928,
+          "mean_attempts": 1.0,
+          "mean_extraction_seconds": 0.0,
+          "mean_runtime_seconds": 4.703379534000996,
+          "output_tokens_reported": 28099,
+          "success_rate": 0.0,
+          "successes": 0
+        }
+      },
+      "both_success": 38,
+      "counterexample_lift_pp": 2.0,
+      "counterexample_only_success": 2,
+      "diagnostics_only_success": 1,
+      "generated_vs_source_only": {
+        "both_success": 0,
+        "generated_success_alone": 9,
+        "lift_pp": 18.0,
+        "neither_success": 41,
+        "source_only_success_alone": 0
+      },
+      "initial_models": 50,
+      "neither_success": 9,
+      "pairs": 50
+    }
+  },
+  "incomplete_sets": 0,
+  "protocol": {
+    "api_base": "http://127.0.0.1:18124/v1",
+    "arms": [
+      "source_only",
+      "diagnostic",
+      "counterexample",
+      "generated_counterexample",
+      "counterexample_only"
+    ],
+    "attempts": 3,
+    "case_count": 100,
+    "counterexample_only_context": "Here's a counter example an expert found to the proof and this code: {counterexample}, fix the function with that.",
+    "counterexample_only_system_prompt": "Modify the Dafny method so its proof verifies. You may edit only the executable or proof expressions at the listed lines. Preserve the public specification and all other text. Reply with a JSON object of the form {\"edits\":{\"7\":\"x + 1\"}}. Keys are displayed source line numbers. For example, if line 7 contains `r := x;` and it should assign `x + 1`, use the JSON above. You may edit multiple listed lines. Use existing variables and ordinary Dafny integer, Boolean and conditional expressions.",
+    "dafny": "4.11.0+fcb2042d6d043a2634f0854338c08feeaaaf4ae2",
+    "generated_counterexample_attempts": 1,
+    "generated_repair_context": "Your proposed counterexample is unverified. Consider it when repairing the method:",
+    "generation_system_prompt": "Examine the numbered Dafny method and its specification. Propose a counterexample: give input values satisfying the preconditions, trace the code, and identify the first violated assertion, invariant, or postcondition. If the problem is a missing proof fact, give a state permitted by the proof assumptions and identify the obligation it fails. Distinguish an abstract proof state from a reachable execution. If you cannot find a witness, say so. Do not propose edits.",
+    "max_completion_tokens": 1200,
+    "mode": "model",
+    "model": "granite-4.2-8b-Q3_K_XL",
+    "output_instruction": "You must output an answer in less than 1200 tokens",
+    "protocol_version": 8,
+    "python": "3.13.2",
+    "random_order_seed": 1724,
+    "repetitions": 1,
+    "source_only_attempts": 1,
+    "source_only_system_prompt": "Modify the Dafny method so its proof verifies. You may edit only the executable or proof expressions at the listed lines. Preserve the public specification and all other text. Reply with a JSON object of the form {\"edits\":{\"7\":\"x + 1\"}}. Keys are displayed source line numbers. For example, if line 7 contains `r := x;` and it should assign `x + 1`, use the JSON above. You may edit multiple listed lines. Use existing variables and ordinary Dafny integer, Boolean and conditional expressions.",
+    "suite_sha256": "5250453e13c8afc1a100d400f7a822bb2bc303c936b56f2caef6c02f4e8d5eff",
+    "system_prompt": "Repair a small Dafny method. Use the verifier feedback. You may edit only the executable or proof expressions at the listed lines. Preserve the public specification and all other text. Reply with a JSON object of the form {\"edits\":{\"7\":\"x + 1\"}}. Keys are displayed source line numbers. For example, if line 7 contains `r := x;` and it should assign `x + 1`, use the JSON above. You may edit multiple listed lines. Use existing variables and ordinary Dafny integer, Boolean and conditional expressions.",
+    "token_limit_field": "max_tokens",
+    "tool_seconds": 25
+  },
+  "unstarted_sets": 0
+}
