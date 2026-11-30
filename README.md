@@ -1,145 +1,148 @@
 # Does Dafny Counterexample Feedback Help LLMs Repair Code and Proofs?
 
-A 1724 F3 course project on whether feedback from Dafny improves LLM-guided repair. The experiment compares the same model with and without access to Dafny's potential counterexample, using separate groups of executable code defects and proof annotation defects.
+An ECE1724 F3 project on the value of verifier feedback for automated repair. We evaluate five model configurations on the same 100 synthetic Dafny defects and ask how much a native counterexample adds to ordinary verification diagnostics. The benchmark covers executable code and proof annotations. Every accepted patch passes Dafny verification and a concrete output check.
 
-Start with the [results report](results/README.md). The repository includes the benchmark, verifier audits, and recorded pilot, formal, and replication trials. To recompute the formal summary from the recorded trials, run `python -m repairlab summarize runs/formal-qwen25-coder-7b-v2` from this directory.
+## Formal Results
 
-## Experiment
+Each cell gives the number of cases repaired **on the first attempt / within the allowed attempts**, out of 100. The model links open the archived run folders, which include an HTML report and a machine-readable summary.
 
-| Condition | Information supplied to the model |
-| --- | --- |
-| Source only | Original buggy method, including its contract and proof annotations |
-| LLM counterexample first | The same source, plus the model's own proposed counterexample |
-| Diagnostics | Standard Dafny verifier output |
-| Diagnostics + counterexample | The same output plus the native potential counterexample when available |
-| Dafny counterexample only | Numbered method, editable lines and Dafny's potential counterexample when available |
+| Model | Source only | Dafny diagnostics | Diagnostics + Dafny counterexample | LLM-generated counterexample first | Dafny counterexample only |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [DeepSeek Flash](runs/formal-deepseek-v41-flash-minimal-v4/) | 61 / 61 | 88 / 100 | 88 / 100 | 65 / 65 | — |
+| [Qwen3.5-9B](runs/formal-qwen35-9b-q3-1200t-3a-four-arms/) | 62 / 62 | 76 / 88 | 73 / 86 | 74 / 74 | — |
+| [Qwen3.8-27B](runs/formal-qwen38-27b-q3-1200t-3a-four-arms/) | 95 / 95 | 100 / 100 | 98 / 100 | 85 / 85 | — |
+| [Granite 4.2 8B](runs/formal-granite-4.2-8b-Q3_K_XL-v5/) | 70 / 70 | 78 / 87 | 70 / 87 | 31 / 31 | 52 / 56 |
+| [Gemma 4 12B IT](runs/formal-gemma-4-12b-it-UD-Q3_K_XL-v6/) | 27 / 27 | 55 / 95 | 57 / 97 | 60 / 60 | 34 / 87 |
 
-Each condition starts from the same buggy method with fixed preconditions and postconditions. The source-only baseline sees the numbered method, the editable lines and the repair instructions. It submits one answer. The LLM counterexample condition first asks the same model to reason from the source and contract alone. It can propose a legal input and failing execution, describe an abstract state that exposes a proof gap, or report that it found no witness. Its reply is logged verbatim and supplied as an unverified hypothesis alongside the original method for one repair attempt. The paired comparison with source only measures the effect of that extra model call, including its time and tokens.
+- **Native counterexamples had mixed effects on final repair success.** Adding them to diagnostics changed the final rate by 0, −2, 0, 0, and +2 percentage points in table order. First-attempt success on proof defects fell and mean end-to-end runtime per case rose in all five runs.
+- **Model-generated counterexamples were sensitive to the model configuration.** The proposal-and-repair workflow improved on source-only repair for DeepSeek Flash, Qwen3.5, and Gemma. Source-only repair performed better for Qwen3.8 and Granite.
+- **Standard diagnostics outperformed the counterexample-only workflow** in the two runs that included it. Granite repaired 87 versus 56 cases, and Gemma repaired 95 versus 87.
 
-The diagnostics and diagnostics + counterexample conditions receive the task description and standard Dafny diagnostics. The latter also receives Dafny's potential counterexample when available. The Dafny counterexample only condition appends the raw counterexample to the numbered method using the prompt below. If extraction yields no counterexample for the current code, that turn contains only the numbered method and editable lines. All three conditions allow up to three repair attempts.
+The formal archive contains **2,200 trials**. All five models ran the four shared conditions. Granite and Gemma each ran the fifth condition on the same 100 cases. Each model, case, and condition has one recorded trial. The results describe this set of related, single-expression mutations and the configurations below. The primary comparison pairs feedback conditions within each model.
 
-```text
-Here's a counter example an expert found to the proof and this code: <counter example>, fix the function with that.
+## Benchmark and Grading
+
+| Suite | Base methods | Code defects | Proof defects | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Pilot | 4 | 4 | 4 | 8 |
+| Formal | 25 | 50 | 50 | 100 |
+
+The formal suite contains 21 original teaching methods and four methods adapted from DafnyBench. Each base method contributes two code mutants and two proof mutants. A code mutant changes an executable expression. A proof mutant changes an assertion or a loop invariant while preserving the original outputs over the declared integer domain. The method signature and public contract stay fixed. [DafnyBench paper](https://openreview.net/forum?id=yBgTVWccIx) · [Upstream license](third_party/DafnyBench-LICENSE.txt)
+
+Before the experiment, we checked that each reference verifies and agrees with an independently specified oracle, each mutant fails verification, and each mutation changes one expression of the intended type. Replaying the input reported by Dafny reproduced an incorrect output for all 50 formal code mutants. All 50 formal proof mutants retained the expected output on replay. A potential counterexample can describe an abstract proof state permitted by a weak invariant. [Formal audit](results/formal-audit.json) · [Pilot audit](results/pilot-audit.json) · [Dafny counterexample documentation](https://dafny.org/v4.11.0/DafnyRef/DafnyRef#sec-counterexamples)
+
+The model sees the numbered method and the allowed edit locations. It returns a JSON map from line numbers to replacement expressions. The runner validates the edits, verifies the candidate under the original contract, and checks its outputs against the oracle on every input in the declared finite domain. Grading metadata stays outside the model prompt.
+
+## Feedback Conditions
+
+| Condition | Repair context | Attempts per case |
+| --- | --- | --- |
+| Source only | Numbered source, contract, and editable lines | One repair |
+| Dafny diagnostics | Source, task description, and ordinary verifier diagnostics | Up to three repairs |
+| Diagnostics + Dafny counterexample | The same diagnostics plus Dafny’s potential counterexample, when available | Up to three repairs |
+| LLM-generated counterexample first | Source-only context plus an unverified example proposed by the same model | One proposal call and one repair |
+| Dafny counterexample only | Numbered source, editable lines, and the potential counterexample framed as an expert-provided example | Up to three repairs |
+
+The two diagnostic conditions share the task description, repair prompt, and attempt budget. The combined condition runs `dafny verify --extract-counterexample` after a verification failure and adds the returned example to the standard diagnostics. The counterexample-only workflow supplies the example for the current source when one is available.
+
+Every model call has a 1,200-token output cap. The proposal and repair calls each have their own cap. Reported measures include first-attempt and final acceptance, repair attempts, token usage, and end-to-end runtime. Runtime includes model requests, verification, counterexample extraction, and concrete replay. The extra proposal request contributes to both runtime and token usage.
+
+## Archived Configurations
+
+| Model | Inference configuration | Reasoning | Protocol |
+| --- | --- | --- | --- |
+| DeepSeek Flash | Hosted `deepseek-flash` API | Low | v4 |
+| Qwen3.5-9B | `UD-Q3_K_XL` GGUF, llama.cpp b12359 | Off | v4 |
+| Qwen3.8-27B | `UD-Q3_K_XL` GGUF, llama.cpp b12359 | Off | v4 |
+| Granite 4.2 8B | `Q3_K_XL` GGUF, llama.cpp b12849 | Low | v5 |
+| Gemma 4 12B IT | `UD-Q3_K_XL` GGUF, llama.cpp b12849 | Off, reasoning budget 0 | v8 |
+
+All formal runs used Dafny 4.11.0 and trial-order seed 1724. The Qwen runs used temperature 0 and a 4,096-token context. Granite used temperature 0, and Gemma used temperature 1.0, top-p 0.95, and top-k 64. Both used an 8,192-token context. The Gemma formal run appended a 1,200-token output reminder to each prompt. Each run records its protocol, and each local run records its model revision and server settings.
+
+## Use the Repository
+
+Run commands from the repository root. Use Python 3.10 or newer and [Dafny 4.11.0](https://github.com/dafny-lang/dafny/releases/tag/v4.11.0). Put Dafny on `PATH` or set `DAFNY_PATH` to the executable. On Windows, RepairLab also detects `.tools/dafny-4.11.0/dafny/Dafny.exe`.
+
+### Recompute a Saved Result
+
+For example, regenerate the summary and chart for the archived Qwen3.5 run:
+
+```sh
+python -m repairlab summarize runs/formal-qwen35-9b-q3-1200t-3a-four-arms
 ```
 
-Model history is isolated across conditions and all calls use the same completion-token cap. All candidates are graded by the same verifier and replay checks. The run order is shuffled with a recorded seed, and extraction time is included in runtime.
+This command reads `protocol.json` and `runs.jsonl` and writes `summary.json` and `report.html` in the same directory. It needs only Python. Open `report.html` from a local checkout in a browser. Use a copy of the run folder to preserve the archived HTML file.
 
-The model receives a line-numbered method and may replace expressions at listed executable or proof lines. It receives no defect label, reference implementation, oracle inputs, changed-line metadata or other files. A candidate passes if Dafny verifies it under the unchanged contract and all concrete outputs agree with the independent oracle across the declared finite input domain. The log also tracks when an accepted proof repair changed executable code. The editable subset covers arithmetic, comparisons, Boolean expressions and conditionals.
+### Verify the Benchmark Locally
 
-## Benchmark and validation
-
-| Suite | Code defects | Proof defects | Base methods |
-| --- | ---: | ---: | ---: |
-| Pilot | 4 | 4 | 4 |
-| Formal | 50 | 50 | 25 |
-
-Each case is a single-expression mutation. Code mutations change a branch result, loop accumulation or final result. Proof mutations change an assertion or loop invariant. In the formal suite, each base method contributes two defects of each type. These are synthetic mutations in small, partly parameterized teaching examples. Treat results as evidence for the benchmark families and aggregate paired changes by base method when interpreting them. Several methods are adapted from examples in DafnyBench, with the exact sources recorded in each grading row. [DafnyBench paper](https://arxiv.org/abs/2406.08467) · [Pinned DafnyBench source](https://github.com/sun-wendy/DafnyBench/tree/0cd28feed9cd0179b07fdb9d002f8c39063658e4).
-
-The audit checks that every reference verifies and agrees with the oracle, every mutant fails verification, and each mutation changes exactly one line of the intended type. It compiles the original and mutant Dafny methods with the Python backend and runs every legal input. Code defects must produce at least one wrong output. Proof defects must retain all outputs. The audit also records whether a reported model has a complete, legal integer input and whether its concrete execution produces a mismatch. A model may instead contain an abstract loop state, which is shown to the model as potential verifier evidence. [Dafny reference manual](https://dafny.org/latest/DafnyRef/DafnyRef.html).
-
-## Run locally
-
-Install Python 3.10+ and Dafny 4.11.0. Set `DAFNY_PATH` to the Dafny executable or put it on `PATH`. On Windows the runner also recognizes `.tools/dafny-4.11.0/dafny/Dafny.exe` automatically. Run the commands from the directory containing this README. Use `python3` if that is the command for Python on your machine. [Dafny 4.11.0 release](https://github.com/dafny-lang/dafny/releases/tag/v4.11.0).
-
-```powershell
-python -m repairlab build
+```sh
+python -m unittest discover -s tests -v
 python -m repairlab show pilot-001
-python -m repairlab audit --suite pilot --out results/pilot-audit.json
-python -m repairlab audit --suite formal --out results/formal-audit.json --jobs 4
-python -m repairlab run --suite pilot --audit results/pilot-audit.json --out runs/pilot-demo-v2 --demo
+python -m repairlab audit --suite pilot --out runs/local-audit/pilot.json
+python -m repairlab run --suite pilot --audit results/pilot-audit.json --out runs/reference-demo --demo
 ```
 
-The last command restores known reference expressions to exercise the full pipeline without a model. Its output is marked `reference_replay_demo` in the protocol and summary.
+The audit checks case construction and behavior. The demo restores reference expressions to exercise the repair and grading pipeline without calling a model.
 
-### DeepSeek API
+### Run With DeepSeek
 
-Use `deepseek-flash` for an API-based pilot. By default, with the official DeepSeek endpoint, the runner disables thinking mode, sets temperature to zero, and records both settings in the run protocol. Pass `--minimal-thinking` to use DeepSeek's lowest enabled reasoning effort (low). All conditions use the same settings. The cloud run uses the bundled benchmark and audit, Python and Dafny. [DeepSeek model and endpoint](https://api-docs.deepseek.com/) · [Chat Completions parameters](https://api-docs.deepseek.com/api/create-chat-completion/).
+In a fresh terminal, create a repo-local `.env` with your API credentials:
 
-1. On a fresh Windows checkout, extract the [Dafny 4.11.0 Windows x64 archive](https://github.com/dafny-lang/dafny/releases/download/v4.11.0/dafny-4.11.0-x64-windows-2022.zip) into `.tools/dafny-4.11.0/`. The runner automatically finds `.tools/dafny-4.11.0/dafny/Dafny.exe`.
-
-2. Open or create `.env` beside this README and fill in your DeepSeek API key. Git ignores both `.env` and `.tools/`. Use a fresh terminal if you previously set `REPAIR_API_BASE` in your shell. An explicit shell endpoint selects the shell's credentials for that run.
-
-   ```dotenv
-   REPAIR_API_BASE=https://api.deepseek.com
-   REPAIR_API_KEY=your-deepseek-api-key
-   ```
-
-3. Run the pilot from the repository root. A fresh run evaluates eight cases in five conditions, makes at most 96 model requests and writes `summary.json` in the output folder.
-
-   ```powershell
-   python -m repairlab run --suite pilot --audit results/pilot-audit.json --out runs/pilot-deepseek --model deepseek-flash
-   ```
-
-4. After reviewing the pilot, run the formal suite. Choose a fresh output folder for each new experiment. Reuse the same folder to resume an interrupted run.
-
-   ```powershell
-   python -m repairlab run --suite formal --audit results/formal-audit.json --out runs/formal-deepseek --model deepseek-flash
-   ```
-
-### Local Qwen model on Windows
-
-To run local inference, obtain the pinned llama.cpp Vulkan build and Qwen2.5-Coder-7B-Instruct weights for `.tools/local-model/`. Use a Windows x64 machine with a suitable Vulkan GPU and enough available memory for the model and its context. The launcher starts the service on `http://127.0.0.1:18124/v1` with model ID `qwen2.5-coder-7b-instruct-q4-k-m`, checks the model ID through the API, runs the chosen suite, and stops the service when the command ends. It uses greedy decoding, an 8,192-token context, and the same settings in every condition. The run folder records the model revision, weight checksum and decoder settings. Pass a fresh output directory to run new trials and preserve the archived results.
-
-```powershell
-& .\run-local-model.ps1 -Suite pilot -OutputDirectory runs/pilot-reproduction
-& .\run-local-model.ps1 -Suite formal -OutputDirectory runs/formal-reproduction
+```dotenv
+REPAIR_API_BASE=https://api.deepseek.com
+REPAIR_API_KEY=your-deepseek-api-key
 ```
 
-For a checkout without the bundled files, extract the b12359 Windows x64 Vulkan archive into `.tools/local-model/llama-b12359/` and save the pinned `qwen2.5-coder-7b-instruct-q4_k_m.gguf` in `.tools/local-model/`. The script defaults to the first Vulkan device. Use `-Device` to choose a different device from the output of `llama-server.exe --list-devices`. [llama.cpp b12359](https://github.com/ggml-org/llama.cpp/releases/tag/b12359) · [Pinned Qwen weights](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/blob/13fb94bfda8c8cf22497dc57b78f391a9acb426a/qwen2.5-coder-7b-instruct-q4_k_m.gguf).
+```sh
+python -m repairlab run --suite pilot --audit results/pilot-audit.json --out runs/pilot-deepseek-v8 --model deepseek-flash --minimal-thinking
+```
 
-### Local Granite and Gemma experiments
+The `--minimal-thinking` flag requests low reasoning effort. For the formal suite, use `--suite formal --audit results/formal-audit.json` and a fresh output folder. [DeepSeek Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/)
 
-To download both pinned GGUFs, run these commands from the repo root with Python 3.10+:
+### Run With Granite or Gemma
+
+Install a compatible `llama-server` and put it on `PATH`, or set `LLAMA_SERVER` to its executable. The launcher retrieves the pinned GGUF and serves it locally. It shuts down the server when the run finishes.
 
 ```sh
 python -m pip install huggingface_hub
-python download_models.py
-```
-
-The files are saved in `.tools/local-model/`, which Git ignores. To run experiments, install Dafny 4.11.0 and a llama.cpp build with support for Granite 4.2 and Gemma 4. Put `llama-server` on your PATH or set `LLAMA_SERVER` to its executable. Run these commands in Bash (including Git Bash on Windows). Set `PYTHON` to choose a specific Python interpreter.
-
-```sh
-bash run-experiments.sh granite   # formal suite with Granite Q3_K_XL
-bash run-experiments.sh gemma     # formal suite with Gemma UD-Q3_K_XL
-bash run-experiments.sh all       # both models, one at a time (default)
-```
-
-The launcher reuses the repo-local weights and downloads the selected model on first use if needed. Allow about 5.11 GB for Granite and 6.02 GB for Gemma. [Granite weights](https://huggingface.co/bartowski/granite-4.2-8b-GGUF/blob/a592100df8fe4931c7cffbac7b28e8176a1d52da/granite-4.2-8b-Q3_K_XL.gguf) · [Gemma weights](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/blob/fc034cfff751157913579611efad8462ac1be606/gemma-4-12b-it-UD-Q3_K_XL.gguf).
-
-The script runs the formal suite for each selected model. RepairLab runs all five conditions for each of the 100 cases, producing 500 records per model. Each report is saved in `runs/formal-<model-and-quant>-v8/report.html`. Rerun the same command to resume, or use `--output-root runs/replication` for a fresh experiment. The server listens on loopback at port 18124 and exits after the suite finishes.
-
-The launcher sets minimal reasoning for Granite and Gemma with `--reasoning-effort minimal --reasoning off --reasoning-budget 0`. Both models use a 1,200-token completion limit and an 8,192-token context. In v8, each counterexample proposal and repair request ends with “You must output an answer in less than 1200 tokens”. Gemma uses temperature 1.0, top-p 0.95, and top-k 64. Each output directory records the server arguments and model revision in `local-model.json` and the completion limit and prompt instruction in `protocol.json`. [Google's Gemma sampling guidance](https://huggingface.co/google/gemma-4-12B-it#1-sampling-parameters)
-
-To serve a model interactively or run only one suite from PowerShell or Bash:
-
-```sh
-python run-local-model.py gemma --port 18125
 python run-local-model.py granite --suites pilot
+python run-local-model.py gemma --suites pilot
 ```
 
-### Other API providers
+For the formal suite, pass `--suites formal` or run `bash run-experiments.sh all`. The current launcher disables reasoning for both models, so matching the archived Granite run requires its recorded low-reasoning server arguments. [Granite weights](https://huggingface.co/bartowski/granite-4.2-8b-GGUF) · [Gemma weights](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/commit/fc034cfff751157913579611efad8462ac1be606)
 
-The default remote endpoint is OpenAI and accepts `OPENAI_API_KEY` or `REPAIR_API_KEY`. For another OpenAI-compatible remote endpoint, set `REPAIR_API_BASE` to its base URL including any `/v1` suffix and set `REPAIR_API_KEY`. The client sends `max_tokens` to DeepSeek and loopback endpoints and `max_completion_tokens` to other remote endpoints. Replace `MODEL_ID` with the exact model ID served by that endpoint.
+### Run With Qwen
+
+Use the corresponding quantized GGUF from [Qwen3.5-9B revision 12882f5](https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/commit/12882f50993b7c39f492f9749ea30bd37d7d959b) or [Qwen3.8-27B revision 4af51b3](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/commit/4af51b3542f775b0a8e4b310bfb3f17e01c306c9). Save the file under `.tools/local-model/` and put a compatible `llama-server` on `PATH`. The archive used the [b12359 Vulkan build](https://github.com/ggml-org/llama.cpp/releases/tag/b12359).
+
+For Qwen3.5, start the server in one PowerShell terminal:
 
 ```powershell
-python -m repairlab run --suite pilot --audit results/pilot-audit.json --out runs/pilot-model --model MODEL_ID
-python -m repairlab run --suite formal --audit results/formal-audit.json --out runs/formal-model --model MODEL_ID
-python -m repairlab summarize runs/formal-model
+llama-server --model .tools/local-model/Qwen3.5-9B-UD-Q3_K_XL.gguf --alias qwen3.5-9b-ud-q3-k-xl --host 127.0.0.1 --port 18124 --ctx-size 4096 --parallel 1 --temp 0 --seed 1724 --gpu-layers all --no-cache-prompt --cache-ram 0 --reasoning off
 ```
 
-Review the model pilot before launching the formal suite. With default budgets, a fresh formal run has 500 trials and at most 1,200 model calls. Use a fresh output folder to include the Dafny counterexample only condition. Existing runs resume and summarize under their original protocols. Use the same command and output directory to resume an interrupted run. Run only one process per output directory.
-
-## Outputs
-
-Each completed `python -m repairlab run` writes a standalone `report.html` alongside `summary.json`. Open the HTML file in a browser to compare repair acceptance rates overall and for code and proof defects. To generate the chart from a saved or interrupted run, use the run folder as the argument:
+Run RepairLab in a second terminal:
 
 ```powershell
-python -m repairlab summarize runs/formal-qwen25-coder-7b-v2
-Invoke-Item runs/formal-qwen25-coder-7b-v2/report.html
+$env:REPAIR_API_BASE = 'http://127.0.0.1:18124/v1'
+$env:REPAIR_API_KEY = $null
+python -m repairlab run --suite pilot --audit results/pilot-audit.json --out runs/pilot-qwen35-v8 --model qwen3.5-9b-ud-q3-k-xl
 ```
 
-- `benchmark/pilot/` and `benchmark/formal/` contain generated model-visible tasks and separate grading metadata.
-- `results/` contains local verifier and replay evidence. See [validation results](results/README.md).
-- Run folders record the protocol, completed arm logs and a paired summary. The chart uses case/repetition sets with every condition complete and reports first-repair-attempt counts. For new runs, `generated_vs_source_only` gives the paired lift and counts of cases fixed by both, either alone, or neither. The generated arm's `generation` log contains its first prompt, reply, latency and reported token usage. Mean attempts count repair submissions, while runtime and token totals include both calls. Code and proof results are reported separately.
+For Qwen3.8, use `Qwen3.8-27B-UD-Q3_K_XL.gguf` and `qwen3.8-27b-ud-q3-k-xl` as both the served alias and the runner’s model ID. Give each model and suite its own output directory.
 
-The primary outcome is the paired difference in acceptance rate, in percentage points. Read it alongside the counts where only one arm succeeded. Report code and proof subsets and group related variants by base method. Time includes verifier and extraction work, model calls and final output replay. Missing provider token usage is recorded as unavailable.
+### Match an Archived Protocol
+
+Fresh runs use protocol v8, which has five conditions and an explicit output-length instruction. To keep the condition set and prompts from an archived run, copy **only** its `protocol.json` to a new output directory and invoke `python -m repairlab run` with that directory. The runner checks the interpreter version, Dafny version, endpoint, model ID, and recorded budget against the copied protocol before it sends any requests. Match local model settings to `local-model.json`. The archived Qwen runs used Python 3.10.8. The archived DeepSeek, Granite, and Gemma formal runs used Python 3.13.2.
+
+For an interrupted run, rerun the same command with the same output directory. RepairLab resumes from the completed trial records in `runs.jsonl`.
+
+## Repository Layout
+
+| Path | Contents |
+| --- | --- |
+| [`benchmark/`](benchmark/) | Pilot and formal suites with separate task and grading files |
+| [`repairlab/`](repairlab/) | Benchmark generation, Dafny verification and replay, repair loop, and reporting |
+| [`results/`](results/) | Benchmark audit JSON files |
+| [`runs/`](runs/) | Archived pilot and formal protocols, trial logs, summaries, and charts |
+| [`tests/`](tests/) | Tests for edit restrictions and feedback behavior |
