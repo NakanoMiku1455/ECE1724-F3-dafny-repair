@@ -1,0 +1,13 @@
+{
+  "server": "llama.cpp b12359 (b1b770d90), Windows x64 Vulkan",
+  "revision": "12882f5",
+  "weights_sha256": "aae0879e1be99ce93f0d56217f8185a399e25ad68a8ebbc095f362706283062f",
+  "device": "Vulkan0",
+  "temperature": 0,
+  "generation_seed": 1724,
+  "context_tokens": 4096,
+  "cache_prompt": false,
+  "model": "qwen3.5-9b-ud-q3-k-xl",
+  "reasoning": "off",
+  "gpu_layers": "all"
+}
