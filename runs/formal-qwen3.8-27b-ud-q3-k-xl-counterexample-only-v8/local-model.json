@@ -1,0 +1,32 @@
+{
+  "model_repo": "unsloth/Qwen3.8-27B-GGUF",
+  "model_revision": "4af51b3542f775b0a8e4b310bfb3f17e01c306c9",
+  "server_arguments": [
+    "--alias",
+    "qwen3.8-27b-ud-q3-k-xl",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "18124",
+    "--ctx-size",
+    "4096",
+    "--parallel",
+    "1",
+    "--temp",
+    "0",
+    "--seed",
+    "1724",
+    "--no-cache-prompt",
+    "--cache-ram",
+    "0",
+    "--reasoning-effort",
+    "minimal",
+    "--reasoning",
+    "off",
+    "--reasoning-budget",
+    "0",
+    "--gpu-layers",
+    "all"
+  ],
+  "server_build": "llama-b12849"
+}

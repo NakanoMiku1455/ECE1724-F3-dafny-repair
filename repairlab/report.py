@@ -10,7 +10,7 @@ def performance_chart(summary: dict) -> str:
     sections = []
     for group, title in (("all", "All defects"), ("code", "Code defects"), ("proof", "Proof defects")):
         result = summary["groups"][group]
-        pairs = result["pairs"]
+        pairs = result["trials"] if "trials" in result else result["pairs"]
         rows = []
         labels = {"source_only": "Source only (one attempt)", "diagnostic": "Diagnostics",
                   "counterexample": "Diagnostics + counterexample",
@@ -25,7 +25,7 @@ def performance_chart(summary: dict) -> str:
                 if arm not in ("source_only", GENERATED_ARM) and "first_attempt_successes" in scores:
                     value += f' &middot; first attempt: {scores["first_attempt_successes"]} / {pairs}'
             else:
-                value = "No completed comparisons"
+                value = "No completed trials" if "trials" in result else "No completed comparisons"
                 bar = ""
             rows.append(f'<div class="row"><span>{label}</span><strong>{value}</strong>'
                         f'<div class="track" aria-hidden="true">{bar}</div></div>')
@@ -48,6 +48,9 @@ def write_report(folder: Path, records: list[dict], protocol: dict) -> dict:
     scope = (f'Each set contains all {len(protocol["arms"])} conditions for one case and repetition. '
              f'The feedback conditions allow up to {protocol["attempts"]} attempts.'
              if unit == "sets" else "")
+    if "complete_trials" in summary:
+        unit = "trials"
+        scope = f'Each case receives up to {protocol["attempts"]} repair attempts with Dafny counterexample feedback.'
     if GENERATED_ARM in protocol.get("arms", ()):
         scope += " The LLM counterexample condition uses one proposal call followed by one repair call."
     document = f"""<!doctype html>

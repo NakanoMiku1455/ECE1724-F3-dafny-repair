@@ -1,0 +1,108 @@
+{
+  "complete_trials": 8,
+  "expected_trials": 8,
+  "groups": {
+    "all": {
+      "arms": {
+        "counterexample_only": {
+          "accepted_with_code_change": 4,
+          "calls_with_usage": 8,
+          "first_attempt_successes": 8,
+          "input_tokens_reported": 3872,
+          "mean_attempts": 1.0,
+          "mean_extraction_seconds": 1.2008324375201482,
+          "mean_runtime_seconds": 17.088583562494023,
+          "output_tokens_reported": 245,
+          "success_rate": 1.0,
+          "successes": 8
+        }
+      },
+      "initial_models": 8,
+      "trials": 8
+    },
+    "code": {
+      "arms": {
+        "counterexample_only": {
+          "accepted_with_code_change": 4,
+          "calls_with_usage": 4,
+          "first_attempt_successes": 4,
+          "input_tokens_reported": 1962,
+          "mean_attempts": 1.0,
+          "mean_extraction_seconds": 1.209268950013211,
+          "mean_runtime_seconds": 5.625418849987909,
+          "output_tokens_reported": 64,
+          "success_rate": 1.0,
+          "successes": 4
+        }
+      },
+      "initial_models": 4,
+      "trials": 4
+    },
+    "initial_counterexample_available": {
+      "arms": {
+        "counterexample_only": {
+          "accepted_with_code_change": 4,
+          "calls_with_usage": 8,
+          "first_attempt_successes": 8,
+          "input_tokens_reported": 3872,
+          "mean_attempts": 1.0,
+          "mean_extraction_seconds": 1.2008324375201482,
+          "mean_runtime_seconds": 17.088583562494023,
+          "output_tokens_reported": 245,
+          "success_rate": 1.0,
+          "successes": 8
+        }
+      },
+      "initial_models": 8,
+      "trials": 8
+    },
+    "proof": {
+      "arms": {
+        "counterexample_only": {
+          "accepted_with_code_change": 0,
+          "calls_with_usage": 4,
+          "first_attempt_successes": 4,
+          "input_tokens_reported": 1910,
+          "mean_attempts": 1.0,
+          "mean_extraction_seconds": 1.1923959250270855,
+          "mean_runtime_seconds": 28.551748275000136,
+          "output_tokens_reported": 181,
+          "success_rate": 1.0,
+          "successes": 4
+        }
+      },
+      "initial_models": 4,
+      "trials": 4
+    }
+  },
+  "incomplete_trials": 0,
+  "protocol": {
+    "api_base": "http://127.0.0.1:18124/v1",
+    "arms": [
+      "counterexample_only"
+    ],
+    "attempts": 3,
+    "case_count": 8,
+    "counterexample_only_context": "Here's a counter example an expert found to the proof and this code: {counterexample}, fix the function with that.",
+    "counterexample_only_system_prompt": "Modify the Dafny method so its proof verifies. You may edit only the executable or proof expressions at the listed lines. Preserve the public specification and all other text. Reply with a JSON object of the form {\"edits\":{\"7\":\"x + 1\"}}. Keys are displayed source line numbers. For example, if line 7 contains `r := x;` and it should assign `x + 1`, use the JSON above. You may edit multiple listed lines. Use existing variables and ordinary Dafny integer, Boolean and conditional expressions.",
+    "dafny": "4.11.0+fcb2042d6d043a2634f0854338c08feeaaaf4ae2",
+    "generated_counterexample_attempts": 1,
+    "generated_repair_context": "Your proposed counterexample is unverified. Consider it when repairing the method:",
+    "generation_system_prompt": "Examine the numbered Dafny method and its specification. Propose a counterexample: give input values satisfying the preconditions, trace the code, and identify the first violated assertion, invariant, or postcondition. If the problem is a missing proof fact, give a state permitted by the proof assumptions and identify the obligation it fails. Distinguish an abstract proof state from a reachable execution. If you cannot find a witness, say so. Do not propose edits.",
+    "max_completion_tokens": 1200,
+    "mode": "model",
+    "model": "qwen3.8-27b-ud-q3-k-xl",
+    "output_instruction": "You must output an answer in less than 1200 tokens",
+    "protocol_version": 8,
+    "python": "3.13.2",
+    "random_order_seed": 1724,
+    "repetitions": 1,
+    "source_only_attempts": 1,
+    "source_only_system_prompt": "Modify the Dafny method so its proof verifies. You may edit only the executable or proof expressions at the listed lines. Preserve the public specification and all other text. Reply with a JSON object of the form {\"edits\":{\"7\":\"x + 1\"}}. Keys are displayed source line numbers. For example, if line 7 contains `r := x;` and it should assign `x + 1`, use the JSON above. You may edit multiple listed lines. Use existing variables and ordinary Dafny integer, Boolean and conditional expressions.",
+    "suite_sha256": "a2ebff3e0fb8f520dc6533b08134428390a68be9f91aaf9374990e89a1ba2aff",
+    "system_prompt": "Repair a small Dafny method. Use the verifier feedback. You may edit only the executable or proof expressions at the listed lines. Preserve the public specification and all other text. Reply with a JSON object of the form {\"edits\":{\"7\":\"x + 1\"}}. Keys are displayed source line numbers. For example, if line 7 contains `r := x;` and it should assign `x + 1`, use the JSON above. You may edit multiple listed lines. Use existing variables and ordinary Dafny integer, Boolean and conditional expressions.",
+    "token_limit_field": "max_tokens",
+    "tool_seconds": 25
+  },
+  "unstarted_trials": 0
+}

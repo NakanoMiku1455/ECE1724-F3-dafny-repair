@@ -119,6 +119,14 @@ class Reply:
     output_tokens: int | None = None
 
 
+def load_audited_suite(path: Path, cases: list[Case], dafny: Dafny) -> dict:
+    audit = json.loads(path.read_text(encoding="utf-8"))
+    if (audit["suite_sha256"] != suite_digest(cases) or audit["dafny"] != dafny.version
+            or sorted(r["id"] for r in audit["cases"] if r["eligible"]) != sorted(c.id for c in cases)):
+        raise ValueError("A successful audit for every case in this exact suite and Dafny version is required.")
+    return audit
+
+
 def api_settings() -> tuple[str, str | None]:
     default_base = "https://api.openai.com/v1"
     env_file = ROOT / ".env"
@@ -140,12 +148,14 @@ def api_settings() -> tuple[str, str | None]:
 class ChatClient:
     """Small adapter for an explicitly configured OpenAI-compatible endpoint."""
 
-    def __init__(self, model: str, max_tokens: int, minimal_thinking: bool = False):
+    def __init__(self, model: str, max_tokens: int, minimal_thinking: bool = False,
+                 *, local_port: int | None = None):
         if not 1 <= max_tokens <= MAX_OUTPUT_TOKENS:
             raise ValueError(f"Output token limit must be between 1 and {MAX_OUTPUT_TOKENS}.")
         self.model = model
         self.max_tokens = max_tokens
-        base_url, self.api_key = api_settings()
+        base_url, self.api_key = (api_settings() if local_port is None
+                                  else (f"http://127.0.0.1:{local_port}/v1", None))
         self.base_url = base_url.rstrip("/")
         parsed = urllib.parse.urlsplit(self.base_url)
         local = parsed.hostname in {"localhost", "127.0.0.1", "::1"}
@@ -207,7 +217,8 @@ def model_prompt(case: Case, source: str, feedback: str | None) -> str:
 
 
 def run_case(dafny: Dafny, case: Case, arm: str, client: ChatClient | None,
-             attempt_limit: int, repetition: int, output_instruction: str = RESOURCE_LIMIT_PROMPT) -> dict:
+             attempt_limit: int, repetition: int, output_instruction: str = RESOURCE_LIMIT_PROMPT,
+             *, single_attempt_prompt: str | None = None) -> dict:
     started = time.monotonic()
     exposed = arm in ("counterexample", COUNTEREXAMPLE_ONLY)
     source = case.source
@@ -217,7 +228,7 @@ def run_case(dafny: Dafny, case: Case, arm: str, client: ChatClient | None,
     attempts = []
     success = False
     generation = None
-    if arm in ("source_only", GENERATED_ARM):
+    if arm in ("source_only", GENERATED_ARM) or single_attempt_prompt is not None:
         attempt_limit = 1
     system_prompt = SYSTEM_PROMPT if arm in FEEDBACK_ARMS else SOURCE_ONLY_PROMPT
     verification = initial
@@ -236,7 +247,7 @@ def run_case(dafny: Dafny, case: Case, arm: str, client: ChatClient | None,
                       "input_tokens": proposal.input_tokens, "output_tokens": proposal.output_tokens}
     for i in range(1, attempt_limit + 1):
         feedback = (edit_feedback or verification.feedback()) if arm in FEEDBACK_ARMS else None
-        prompt = model_prompt(case, source, feedback)
+        prompt = single_attempt_prompt if single_attempt_prompt is not None else model_prompt(case, source, feedback)
         if arm == COUNTEREXAMPLE_ONLY and verification.counterexample:
             prompt += "\n\n" + COUNTEREXAMPLE_ONLY_CONTEXT.format(counterexample=verification.counterexample)
         if generation is not None:
@@ -291,7 +302,7 @@ def read_runs(log: Path) -> list[dict]:
 
 
 def evaluate(dafny: Dafny, cases: list[Case], out: Path, client: ChatClient | None,
-             attempt_limit: int, repetitions: int, seed: int) -> list[dict]:
+             attempt_limit: int, repetitions: int, seed: int, *, counterexample_only: bool = False) -> list[dict]:
     meta = {"suite_sha256": suite_digest(cases),
             "case_count": len(cases), "dafny": dafny.version, "python": platform.python_version(),
             "mode": "model" if client else "reference_replay_demo",
@@ -303,7 +314,7 @@ def evaluate(dafny: Dafny, cases: list[Case], out: Path, client: ChatClient | No
         meta["token_limit_field"] = client.token_limit_field
         if client.generation_options:
             meta["generation_options"] = client.generation_options
-    meta_path, log = out / "protocol.json", out / "runs.jsonl"
+    meta_path = out / "protocol.json"
     saved = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else None
     # Archived runs retain their original arms and shuffle order.
     version = saved["protocol_version"] if saved else PROTOCOL_VERSION
@@ -311,8 +322,10 @@ def evaluate(dafny: Dafny, cases: list[Case], out: Path, client: ChatClient | No
     arms_by_version = {2: FEEDBACK_ARMS, 3: V3_ARMS, 4: V4_ARMS, 5: ARMS, 7: ARMS, 8: ARMS}
     if version not in arms_by_version:
         raise ValueError(f"Unsupported protocol version {version}.")
+    if counterexample_only and version < 5:
+        raise ValueError("This archived protocol predates the Dafny counterexample-only condition.")
     if version >= 3:
-        meta.update(arms=list(arms_by_version[version]),
+        meta.update(arms=[COUNTEREXAMPLE_ONLY] if counterexample_only else list(arms_by_version[version]),
                     source_only_system_prompt=SOURCE_ONLY_PROMPT, source_only_attempts=1)
     if version >= 4:
         meta.update(generation_system_prompt=GENERATE_PROMPT, generated_repair_context=GENERATED_CONTEXT,
@@ -324,7 +337,17 @@ def evaluate(dafny: Dafny, cases: list[Case], out: Path, client: ChatClient | No
         meta["output_instruction"] = "due to resource limit, you must output in less than 1200 tokens"
     elif version >= 8:
         meta["output_instruction"] = RESOURCE_LIMIT_PROMPT
-    if saved is not None and saved != meta:
+
+    def trial(case, rep, arm):
+        return run_case(dafny, case, arm, client, attempt_limit, rep, meta.get("output_instruction", ""))
+
+    return run_trials(out, cases, meta, trial)
+
+
+def run_trials(out: Path, cases: list[Case], meta: dict, trial) -> list[dict]:
+    """Resume the same protocol and append completed trials in its seeded order."""
+    meta_path, log = out / "protocol.json", out / "runs.jsonl"
+    if meta_path.exists() and json.loads(meta_path.read_text(encoding="utf-8")) != meta:
         raise ValueError("This output folder already contains a different protocol. Use a fresh folder.")
     if not meta_path.exists():
         if log.exists():
@@ -335,12 +358,14 @@ def evaluate(dafny: Dafny, cases: list[Case], out: Path, client: ChatClient | No
     if len(done) != len(previous):
         raise ValueError("Run log contains duplicate case/repetition/arm records.")
     arms = meta.get("arms", FEEDBACK_ARMS)
-    queue = [(case, rep, arm) for case in cases for rep in range(1, repetitions + 1) for arm in arms]
-    random.Random(seed).shuffle(queue)
+    queue = [(case, rep, arm) for case in cases for rep in range(1, meta["repetitions"] + 1) for arm in arms]
+    if done - {(case.id, rep, arm) for case, rep, arm in queue}:
+        raise ValueError("Run log contains records outside this protocol.")
+    random.Random(meta["random_order_seed"]).shuffle(queue)
     for case, rep, arm in queue:
         if (case.id, rep, arm) in done:
             continue
-        record = run_case(dafny, case, arm, client, attempt_limit, rep, meta.get("output_instruction", ""))
+        record = trial(case, rep, arm)
         # Only completed arms are appended. If infrastructure fails, rerun with the same protocol.
         with log.open("a", encoding="utf-8") as file:
             file.write(json.dumps(record) + "\n")
@@ -355,7 +380,10 @@ def summarize(records: list[dict], protocol: dict) -> dict:
         paired[(row["id"], row["rep"])][row["arm"]] = row
     complete = [pair for pair in paired.values() if pair.keys() == set(arms)]
     expected_pairs = protocol["case_count"] * protocol["repetitions"]
-    unit = "sets" if "source_only" in arms else "pairs"
+    single = list(arms) == [COUNTEREXAMPLE_ONLY]
+    unit = "trials" if single else "sets" if "source_only" in arms else "pairs"
+    feedback_arm = COUNTEREXAMPLE_ONLY if single else "counterexample"
+    group_arm = COUNTEREXAMPLE_ONLY if single else "diagnostic"
     result = {f"expected_{unit}": expected_pairs, f"complete_{unit}": len(complete),
               f"incomplete_{unit}": len(paired) - len(complete), f"unstarted_{unit}": expected_pairs - len(paired),
               "groups": {}}
@@ -363,10 +391,9 @@ def summarize(records: list[dict], protocol: dict) -> dict:
         if group == "all":
             pairs = complete
         elif group == "initial_counterexample_available":
-            pairs = [p for p in complete if p["counterexample"]["initial"]["counterexample"]]
+            pairs = [p for p in complete if p[feedback_arm]["initial"]["counterexample"]]
         else:
-            pairs = [p for p in complete if p["diagnostic"]["kind"] == group]
-        counts = Counter((p["diagnostic"]["success"], p["counterexample"]["success"]) for p in pairs)
+            pairs = [p for p in complete if p[group_arm]["kind"] == group]
         n = len(pairs)
         scores = {}
         for arm in arms:
@@ -389,13 +416,18 @@ def summarize(records: list[dict], protocol: dict) -> dict:
                     ) for r in rows) / n if n else None),
                 "accepted_with_code_change": sum(r["success"] and r["code_changed"] for r in rows),
             }
-            if "source_only" in arms:
+            if single or "source_only" in arms:
                 scores[arm]["first_attempt_successes"] = sum(row["attempts"][0]["status"] == "accepted" for row in rows)
+        initial_models = sum(bool(p[feedback_arm]["initial"]["counterexample"]) for p in pairs)
+        if single:
+            result["groups"][group] = {"trials": n, "initial_models": initial_models, "arms": scores}
+            continue
+        counts = Counter((p["diagnostic"]["success"], p["counterexample"]["success"]) for p in pairs)
         result["groups"][group] = {
             "pairs": n, "both_success": counts[True, True], "diagnostics_only_success": counts[True, False],
             "counterexample_only_success": counts[False, True], "neither_success": counts[False, False],
             "counterexample_lift_pp": 100 * (counts[False, True] - counts[True, False]) / n if n else None,
-            "initial_models": sum(bool(p["counterexample"]["initial"]["counterexample"]) for p in pairs),
+            "initial_models": initial_models,
             "arms": scores,
         }
         if GENERATED_ARM in arms:
@@ -405,6 +437,8 @@ def summarize(records: list[dict], protocol: dict) -> dict:
                 "generated_success_alone": outcomes[False, True], "neither_success": outcomes[False, False],
                 "lift_pp": 100 * (outcomes[False, True] - outcomes[True, False]) / n if n else None,
             }
+    if single:
+        return result
     base_scores = defaultdict(list)
     for pair in complete:
         base = pair["diagnostic"]["base_id"]

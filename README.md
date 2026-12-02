@@ -113,6 +113,14 @@ For the formal suite, pass `--suites formal` or run `bash run-experiments.sh all
 
 ### Run With Qwen
 
+To run only the Dafny counterexample-only condition with Qwen3.8-27B, use the local launcher. The pilot covers eight cases. Replace `pilot` with `formal` for all 100.
+
+```powershell
+python run-local-model.py qwen38 --suites pilot --counterexample-only
+```
+
+The launcher checks the pinned Unsloth UD-Q3_K_XL weights, starts llama.cpp on localhost, and uses the current repair protocol with reasoning off. Results go to `runs/pilot-qwen3.8-27b-ud-q3-k-xl-counterexample-only-v8/`. Repeat the command to resume. Omit `--counterexample-only` to run all five feedback conditions with Qwen. On a fresh checkout, install `huggingface_hub` for the download and point `LLAMA_SERVER` at your server executable.
+
 Use the corresponding quantized GGUF from [Qwen3.5-9B revision 12882f5](https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/commit/12882f50993b7c39f492f9749ea30bd37d7d959b) or [Qwen3.8-27B revision 4af51b3](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/commit/4af51b3542f775b0a8e4b310bfb3f17e01c306c9). Save the file under `.tools/local-model/` and put a compatible `llama-server` on `PATH`. The archive used the [b12359 Vulkan build](https://github.com/ggml-org/llama.cpp/releases/tag/b12359).
 
 For Qwen3.5, start the server in one PowerShell terminal:

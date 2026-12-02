@@ -1,13 +1,36 @@
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock
 
 from repairlab.cases import make_cases
 from repairlab.dafny import Verification
-from repairlab.experiment import GENERATED_ARM, RESOURCE_LIMIT_PROMPT, Reply, model_prompt, run_case
+from repairlab.experiment import GENERATED_ARM, RESOURCE_LIMIT_PROMPT, Reply, evaluate, model_prompt, run_case
+from repairlab.report import write_report
 
 
 class CounterexampleOnlyTests(unittest.TestCase):
+    def test_standalone_condition_resumes_and_reports_trials(self):
+        case = make_cases("pilot")[0]
+        dafny = Mock(version="4.11.0", timeout=25)
+        dafny.verify.side_effect = [Verification("verification_failure", "diagnostic", "witness", 0),
+                                    Verification("verified", "", "", 0)]
+        dafny.replay.return_value = [expected for _, expected in case.oracle]
+        with TemporaryDirectory() as directory:
+            out = Path(directory)
+            rows = evaluate(dafny, [case], out, None, 3, 1, 1724, counterexample_only=True)
+            self.assertEqual([r["arm"] for r in rows], ["counterexample_only"])
+            self.assertEqual(evaluate(dafny, [case], out, None, 3, 1, 1724, counterexample_only=True), rows)
+            with self.assertRaisesRegex(ValueError, "different protocol"):
+                evaluate(dafny, [case], out, None, 3, 1, 1724)
+            protocol = json.loads((out / "protocol.json").read_text(encoding="utf-8"))
+            summary = write_report(out, rows, protocol)
+            self.assertEqual(summary["complete_trials"], 1)
+            scores = summary["groups"]["all"]["arms"]["counterexample_only"]
+            self.assertEqual(scores["first_attempt_successes"], 1)
+            self.assertIn("1 of 1 trials complete", (out / "report.html").read_text(encoding="utf-8"))
+
     def test_retries_expose_only_the_witness_for_the_current_source(self):
         case = make_cases("pilot")[0]
         dafny = Mock()

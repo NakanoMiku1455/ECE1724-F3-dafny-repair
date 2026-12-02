@@ -5,9 +5,9 @@ import json
 import sys
 from pathlib import Path
 
-from .cases import make_cases, save_cases, suite_digest
+from .cases import make_cases, save_cases
 from .dafny import Dafny
-from .experiment import MAX_OUTPUT_TOKENS, ChatClient, audit_suite, evaluate, json_file, read_runs
+from .experiment import MAX_OUTPUT_TOKENS, ChatClient, audit_suite, evaluate, json_file, load_audited_suite, read_runs
 from .report import write_report
 
 
@@ -37,6 +37,8 @@ def main() -> int:
     mode.add_argument("--model", help="Exact model ID at the configured chat-completions endpoint.")
     mode.add_argument("--demo", action="store_true", help="Restore known correct expressions; validates plumbing only.")
     run.add_argument("--attempts", type=bounded_int(1, 3), default=3)
+    run.add_argument("--counterexample-only", action="store_true",
+                     help="Run only the Dafny counterexample-only feedback condition.")
     run.add_argument("--repetitions", type=bounded_int(1, 10), default=1)
     run.add_argument("--max-tokens", type=bounded_int(64, MAX_OUTPUT_TOKENS), default=MAX_OUTPUT_TOKENS)
     run.add_argument("--seed", type=int, default=1724)
@@ -72,15 +74,13 @@ def main() -> int:
         json_file(args.out, result)
         print(json.dumps(result["summary"], indent=2))
         return 0 if all(row["eligible"] for row in result["cases"]) else 1
-    audit_report = json.loads(args.audit.read_text(encoding="utf-8"))
-    if (audit_report["suite_sha256"] != suite_digest(cases) or audit_report["dafny"] != dafny.version
-            or sorted(row["id"] for row in audit_report["cases"] if row["eligible"]) != sorted(c.id for c in cases)):
-        raise ValueError("A successful audit for every case in this exact suite and Dafny version is required.")
+    load_audited_suite(args.audit, cases, dafny)
     client = None if args.demo else ChatClient(args.model, args.max_tokens, args.minimal_thinking)
-    records = evaluate(dafny, cases, args.out, client, args.attempts, args.repetitions, args.seed)
+    records = evaluate(dafny, cases, args.out, client, args.attempts, args.repetitions, args.seed,
+                       counterexample_only=args.counterexample_only)
     protocol = json.loads((args.out / "protocol.json").read_text(encoding="utf-8"))
     summary = write_report(args.out, records, protocol)
-    unit = "sets" if "complete_sets" in summary else "pairs"
+    unit = "trials" if args.counterexample_only else "sets" if "complete_sets" in summary else "pairs"
     print(f"Complete {unit}: {summary[f'complete_{unit}']}. Summary: {args.out / 'summary.json'}. "
           f"Chart: {args.out / 'report.html'}")
     return 0
