@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dafny repair results | granite-4.2-8b-Q3_K_XL</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; background: #f7f8fa; color: #172c39; font: 1rem/1.5 Inter, "Segoe UI", sans-serif }
+main { max-width: 48rem; margin: auto; padding: 2rem clamp(1rem, 5vw, 3rem) }
+h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: .75rem 0 .25rem; line-height: 1.15 }
+header p { margin: .3rem 0; overflow-wrap: anywhere }
+section { margin: 1.25rem 0; padding: 1rem 1.25rem; background: white; border: 1px solid #d4dde2; border-radius: .5rem }
+h2 { margin: 0; font-size: 1.2rem }
+.row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; margin: .85rem 0 .45rem }
+strong { font-variant-numeric: tabular-nums }
+.track { width: 100%; height: .8rem; background: #e8eef1 }
+.bar { display: block; height: 100% }
+.source_only { background: #795780 }
+.diagnostic { background: #476994 }
+.counterexample { background: #00786d }
+.counterexample_only { background: #805d15 }
+.generated_counterexample { background: #ac581b }
+</style></head><body><main><header>
+<h1>Dafny repair acceptance rate</h1>
+<p>granite-4.2-8b-Q3_K_XL &middot; granite-low</p>
+<p>100 of 100 sets complete
+&middot; 0 partial &middot; 0 unstarted</p>
+<p>Bars show the percentage of completed sets with an accepted repair in each condition. Each set contains all 2 conditions for one case and repetition. The feedback conditions allow up to 3 attempts.</p>
+</header>
+<section><h2>All defects</h2><div class="row"><span>Source only (one attempt)</span><strong>36 / 100 (36.0%)</strong><div class="track" aria-hidden="true"><span class="bar source_only" style="width:36.000000%"></span></div></div><div class="row"><span>Dafny counterexample only</span><strong>50 / 100 (50.0%) &middot; first attempt: 44 / 100</strong><div class="track" aria-hidden="true"><span class="bar counterexample_only" style="width:50.000000%"></span></div></div></section>
+<section><h2>Code defects</h2><div class="row"><span>Source only (one attempt)</span><strong>25 / 50 (50.0%)</strong><div class="track" aria-hidden="true"><span class="bar source_only" style="width:50.000000%"></span></div></div><div class="row"><span>Dafny counterexample only</span><strong>27 / 50 (54.0%) &middot; first attempt: 25 / 50</strong><div class="track" aria-hidden="true"><span class="bar counterexample_only" style="width:54.000000%"></span></div></div></section>
+<section><h2>Proof defects</h2><div class="row"><span>Source only (one attempt)</span><strong>11 / 50 (22.0%)</strong><div class="track" aria-hidden="true"><span class="bar source_only" style="width:22.000000%"></span></div></div><div class="row"><span>Dafny counterexample only</span><strong>23 / 50 (46.0%) &middot; first attempt: 19 / 50</strong><div class="track" aria-hidden="true"><span class="bar counterexample_only" style="width:46.000000%"></span></div></div></section>
+</main></body></html>

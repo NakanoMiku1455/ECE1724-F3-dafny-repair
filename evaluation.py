@@ -2,6 +2,7 @@ r"""Regenerate Tables 1-5 of the ECE1724 final report from the archived trials.
 
     python evaluation.py
     python evaluation.py --format latex --output tables.tex
+    python evaluation.py --batch source-and-dafny
 
 The LaTeX fragment requires \usepackage{tabularx} in the parent document.
 """
@@ -48,6 +49,10 @@ GRANITE_OFF = Configuration("Granite 4.2 8B", "Local, Q3_K_XL", "Disabled",
                             "formal-granite-4.2-8b-Q3_K_XL-v8")
 GEMMA = Configuration("Gemma 4 12B IT", "Local, UD-Q3_K_XL", "Disabled",
                       "gemma-temp0-default-sampling/formal-gemma-4-12b-it-UD-Q3_K_XL-v8")
+
+CONFIGS = {"gemma": GEMMA, "granite-low": GRANITE_LOW, "granite-off": GRANITE_OFF,
+           "qwen35": QWEN35, "qwen38": QWEN38, "deepseek": DEEPSEEK}
+BATCHES = {"source-and-dafny": ["source_only", COUNTEREXAMPLE_ONLY], "self-generated": [GENERATED_ARM]}
 
 CONDITIONS = {
     "source_only": "Source only",
@@ -102,12 +107,19 @@ class Score:
         return f"{precision} / {100 * self.fault_hits / len(self.case_ids):g}"
 
 
-def evaluate(config, cases, digest):
-    scores = {arm: Score() for arm in CONDITIONS}
-    main = ROOT / "runs" / config.run
+def evaluate(config, cases, digest, batch=None):
+    conditions = BATCHES[batch] if batch else CONDITIONS
+    scores = {arm: Score() for arm in conditions}
+    if batch:
+        key = next(key for key, value in CONFIGS.items() if value == config)
+        main = ROOT / "runs" / "formal-shared-task-v9" / batch / key
+    else:
+        main = ROOT / "runs" / config.run
     protocol = json.loads((main / "protocol.json").read_text(encoding="utf-8"))
+    if batch and set(protocol["arms"]) != set(conditions):
+        raise ValueError(f"{main}: unexpected conditions for {batch}")
     inputs = [(main, set(protocol["arms"]))]
-    if config.supplement:
+    if not batch and config.supplement:
         inputs.append((ROOT / "runs" / config.supplement, {COUNTEREXAMPLE_ONLY}))
     for folder, arms in inputs:
         metadata = json.loads((folder / "protocol.json").read_text(encoding="utf-8"))
@@ -130,16 +142,19 @@ class Table:
     columns: str  # tabularx column layout
 
 
-def paper_tables():
+def paper_tables(batch=None):
     cases = load_cases()
     digest = suite_digest(list(cases.values()))
+    arms = BATCHES[batch] if batch else list(CONDITIONS)
+    by_kind = arms if batch else BY_KIND
     setup = []
     results = {}
     for config in (DEEPSEEK, QWEN35, QWEN38, GRANITE_LOW, GRANITE_OFF, GEMMA):
-        results[config], protocol = evaluate(config, cases, digest)
+        results[config], protocol = evaluate(config, cases, digest, batch)
         # Table 2 counts the separate DeepSeek arm, but excludes the two Qwen supplements.
-        conditions = len(protocol["arms"]) + int(config == DEEPSEEK)
-        setup.append([config.model, config.inference, config.reasoning, conditions, protocol["attempts"]])
+        conditions = len(protocol["arms"]) + int(not batch and config == DEEPSEEK)
+        limit = protocol["generated_counterexample_attempts"] if batch == "self-generated" else protocol["attempts"]
+        setup.append([config.model, config.inference, config.reasoning, conditions, limit])
 
     budgets = "2 or 3 attempts maximum"
     table1 = Table("Feedback conditions and per-case repair budgets",
@@ -151,23 +166,36 @@ def paper_tables():
          "1 proposal call and 1 repair attempt"],
         ["Dafny example only", "Numbered source, editable lines, and Dafny's potential counterexample, when available", budgets],
     ], "p{0.22\\linewidth}Xp{0.22\\linewidth}")
+    if batch:
+        descriptions = {
+            "source_only": ["Source only", "Task description, numbered source, contract, and editable lines",
+                            "1 attempt"],
+            COUNTEREXAMPLE_ONLY: ["Dafny example only", "Source-only context with Dafny's potential counterexample",
+                                  budgets],
+            GENERATED_ARM: ["Self-generated example", "Source-only context with a counterexample proposed by the same model",
+                            "1 proposal call and 1 repair attempt"],
+        }
+        table1.rows = [descriptions[arm] for arm in arms]
     table2 = Table("Main configurations and maximum verifier-feedback attempts",
                    ["Model", "Inference configuration", "Reasoning", "Conditions", "Limit"], setup, "lXlrr")
+    if batch:
+        table2.title = f"Configurations and maximum repair attempts ({batch} batch)"
 
     first_repairs, localization, defects = [], [], []
     for config in (GEMMA, GRANITE_LOW, GRANITE_OFF, DEEPSEEK, QWEN35, QWEN38):
         scores = results[config]
-        first_repairs.append([config.label, *(scores[a].accepted.total() for a in CONDITIONS)])
-        if config != GRANITE_OFF:  # The paper omits this configuration from Tables 4 and 5.
-            localization.append([config.label, *(scores[a].precision_recall() for a in CONDITIONS)])
-            defects.append([config.label, *(scores[a].accepted[k] for a in BY_KIND for k in ("code", "proof"))])
-    headers = ["Configuration", *CONDITIONS.values()]
-    table3 = Table(f"Accepted first repairs out of {len(cases)} cases", headers, first_repairs, "Xrrrrr")
-    table4 = Table("First-attempt fault-line precision / recall (%)", headers, localization, "Xrrrrr")
+        first_repairs.append([config.label, *(scores[a].accepted.total() for a in arms)])
+        if batch or config != GRANITE_OFF:  # The paper omits this configuration from Tables 4 and 5.
+            localization.append([config.label, *(scores[a].precision_recall() for a in arms)])
+            defects.append([config.label, *(scores[a].accepted[k] for a in by_kind for k in ("code", "proof"))])
+    headers = ["Configuration", *(CONDITIONS[a] for a in arms)]
+    columns = "X" + "r" * len(arms)
+    table3 = Table(f"Accepted first repairs out of {len(cases)} cases", headers, first_repairs, columns)
+    table4 = Table("First-attempt fault-line precision / recall (%)", headers, localization, columns)
     kinds = Counter(c.kind for c in cases.values())
     table5 = Table(f"Accepted first repairs by defect type ({kinds['code']} code, {kinds['proof']} proof)",
-                   ["Configuration", *(f"{CONDITIONS[a]} / {k}" for a in BY_KIND for k in ("Code", "Proof"))],
-                   defects, "Xrrrrrr")
+                   ["Configuration", *(f"{CONDITIONS[a]} / {k}" for a in by_kind for k in ("Code", "Proof"))],
+                   defects, "X" + "rr" * len(by_kind))
     return [table1, table2, table3, table4, table5]
 
 
@@ -189,7 +217,8 @@ def latex(number, table):
         return r"\shortstack{" + r"\\".join(heading.split()) + "}"
 
     if number == 5:
-        groups = [r"\multicolumn{2}{c}{" + stacked(CONDITIONS[a]) + "}" for a in BY_KIND]
+        groups = [r"\multicolumn{2}{c}{" + stacked(header.removesuffix(" / Code")) + "}"
+                  for header in table.headers[1::2]]
         heading = [row(["", *groups]), row(["Configuration", *(["Code", "Proof"] * len(groups))])]
     else:
         heading = [row(map(stacked, table.headers))]
@@ -204,10 +233,11 @@ def latex(number, table):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--format", choices=("markdown", "latex"), default="markdown")
+    parser.add_argument("--batch", choices=BATCHES, help="use the completed v9 batch instead of the paper archives")
     parser.add_argument("--output", type=Path, help="write UTF-8 output to this file (default: stdout)")
     args = parser.parse_args()
     render = latex if args.format == "latex" else markdown
-    document = "\n\n".join(render(i, table) for i, table in enumerate(paper_tables(), 1))
+    document = "\n\n".join(render(i, table) for i, table in enumerate(paper_tables(args.batch), 1))
     if args.output:
         args.output.write_text(document + "\n", encoding="utf-8")
     else:

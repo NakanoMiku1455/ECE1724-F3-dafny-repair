@@ -33,7 +33,7 @@ Before the experiment, we checked that each reference verifies and agrees with a
 
 The model sees the numbered method and the allowed edit locations. It returns a JSON map from line numbers to replacement expressions. The runner validates the edits, verifies the candidate under the original contract, and checks its outputs against the oracle on every input in the declared finite domain. Grading metadata stays outside the model prompt.
 
-## Feedback Conditions
+## Feedback Conditions in the Archived Runs
 
 | Condition | Repair context | Attempts per case |
 | --- | --- | --- |
@@ -62,6 +62,34 @@ All formal runs used Dafny 4.11.0 and trial-order seed 1724. The Qwen runs used 
 ## Use the Repository
 
 Run commands from the repository root. Use Python 3.10 or newer and [Dafny 4.11.0](https://github.com/dafny-lang/dafny/releases/tag/v4.11.0). Put Dafny on `PATH` or set `DAFNY_PATH` to the executable. On Windows, RepairLab also detects `.tools/dafny-4.11.0/dafny/Dafny.exe`.
+
+### Rerun the formal conditions with a shared task description
+
+Run the first command in Bash for source only and Dafny counterexample only. The second
+command independently runs the self-generated counterexample condition.
+
+```bash
+bash run-formal-source-counterexample.sh
+bash run-formal-self-generated.sh
+```
+
+In PowerShell, run `.\.venv\Scripts\python.exe -u rerun_formal.py source-and-dafny`
+or use `self-generated` for the second batch. The Bash launchers also select this
+Windows interpreter under WSL when the project contains the Windows venv and pinned
+Dafny executable. Set `PYTHON` to select a specific interpreter.
+
+Each script shows progress and resumes completed trials under `runs/formal-shared-task-v9/`.
+Pass `--dry-run` to preview the plan or `--models gemma granite-low` to run a subset.
+Both cover 100 formal cases across six configurations by default, including Gemma at
+temperature 0 and both Granite reasoning settings. Configure the hosted DeepSeek endpoint
+and API key as described below. On Windows the runner fetches the pinned Qwen Vulkan
+server and any missing GGUF weights on first use. Set `LLAMA_SERVER_B12359` (Qwen) or
+`LLAMA_SERVER_B12849` (Gemma and Granite) to use a matching installed binary.
+
+Protocol v9 adds the English task description to each repair and proposal prompt that
+previously omitted it. The source-only, Dafny-counterexample-only, and self-generated
+repair calls begin with “Repair the given Dafny method.” Each condition retains its
+feedback wording and archived output-length reminder.
 
 ### Recompute a Saved Result
 
@@ -119,7 +147,7 @@ To run only the Dafny counterexample-only condition with Qwen3.8-27B, use the lo
 python run-local-model.py qwen38 --suites pilot --counterexample-only
 ```
 
-The launcher checks the pinned Unsloth UD-Q3_K_XL weights, starts llama.cpp on localhost, and uses the current repair protocol with reasoning off. Results go to `runs/pilot-qwen3.8-27b-ud-q3-k-xl-counterexample-only-v8/`. Repeat the command to resume. Omit `--counterexample-only` to run all five feedback conditions with Qwen. On a fresh checkout, install `huggingface_hub` for the download and point `LLAMA_SERVER` at your server executable.
+The launcher checks the pinned Unsloth UD-Q3_K_XL weights, starts llama.cpp on localhost, and uses the current repair protocol with reasoning off. Results go to `runs/pilot-qwen3.8-27b-ud-q3-k-xl-counterexample-only-v9/`. Repeat the command to resume. Omit `--counterexample-only` to run all five feedback conditions with Qwen. On a fresh checkout, install `huggingface_hub` for the download and point `LLAMA_SERVER` at your server executable.
 
 Use the corresponding quantized GGUF from [Qwen3.5-9B revision 12882f5](https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/commit/12882f50993b7c39f492f9749ea30bd37d7d959b) or [Qwen3.8-27B revision 4af51b3](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/commit/4af51b3542f775b0a8e4b310bfb3f17e01c306c9). Save the file under `.tools/local-model/` and put a compatible `llama-server` on `PATH`. The archive used the [b12359 Vulkan build](https://github.com/ggml-org/llama.cpp/releases/tag/b12359).
 
@@ -141,7 +169,7 @@ For Qwen3.8, use `Qwen3.8-27B-UD-Q3_K_XL.gguf` and `qwen3.8-27b-ud-q3-k-xl` as b
 
 ### Match an Archived Protocol
 
-Fresh runs use protocol v8, which has five conditions and an explicit output-length instruction. To keep the condition set and prompts from an archived run, copy **only** its `protocol.json` to a new output directory and invoke `python -m repairlab run` with that directory. The runner checks the interpreter version, Dafny version, endpoint, model ID, and recorded budget against the copied protocol before it sends any requests. Match local model settings to `local-model.json`. The archived Qwen runs used Python 3.10.8. The archived DeepSeek, Granite, and Gemma formal runs used Python 3.13.2.
+Fresh runs use protocol v9 with a shared English task description. To keep the condition set and prompts from an archived run, copy **only** its `protocol.json` to a new output directory and invoke `python -m repairlab run` with that directory. The runner checks the interpreter version, Dafny version, endpoint, model ID, and recorded budget against the copied protocol before it sends any requests. Match local model settings to `local-model.json`. The archived Qwen runs used Python 3.10.8. The archived DeepSeek, Granite, and Gemma formal runs used Python 3.13.2.
 
 For an interrupted run, rerun the same command with the same output directory. RepairLab resumes from the completed trial records in `runs.jsonl`.
 

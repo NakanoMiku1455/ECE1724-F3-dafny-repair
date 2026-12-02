@@ -1,0 +1,86 @@
+\begin{table}[htbp]
+\centering\small
+\caption{Feedback conditions and per-case repair budgets}
+\label{tab:evaluation-1}
+\begin{tabularx}{\linewidth}{@{}p{0.22\linewidth}Xp{0.22\linewidth}@{}}
+\hline
+\shortstack{Condition} & \shortstack{Information\\supplied} & \shortstack{Repair\\budget} \\
+\hline
+Source only & Task description, numbered source, contract, and editable lines & 1 attempt \\
+Dafny example only & Source-only context with Dafny's potential counterexample & 2 or 3 attempts maximum \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Configurations and maximum repair attempts (source-and-dafny batch)}
+\label{tab:evaluation-2}
+\begin{tabularx}{\linewidth}{@{}lXlrr@{}}
+\hline
+\shortstack{Model} & \shortstack{Inference\\configuration} & \shortstack{Reasoning} & \shortstack{Conditions} & \shortstack{Limit} \\
+\hline
+DeepSeek Flash & Hosted API, V4.1-1017 & Disabled & 2 & 2 \\
+Qwen3.5-9B & Local, UD-Q3\_K\_XL & Disabled & 2 & 3 \\
+Qwen3.8-27B & Local, UD-Q3\_K\_XL & Disabled & 2 & 3 \\
+Granite 4.2 8B & Local, Q3\_K\_XL & Low effort & 2 & 3 \\
+Granite 4.2 8B & Local, Q3\_K\_XL & Disabled & 2 & 3 \\
+Gemma 4 12B IT & Local, UD-Q3\_K\_XL & Disabled & 2 & 3 \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Accepted first repairs out of 100 cases}
+\label{tab:evaluation-3}
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}
+\hline
+\shortstack{Configuration} & \shortstack{Source\\only} & \shortstack{Dafny\\example} \\
+\hline
+Gemma 4 12B IT & 37 & 49 \\
+Granite 4.2 8B (low thinking) & 36 & 44 \\
+Granite 4.2 8B (no thinking) & 36 & 38 \\
+DeepSeek Flash & 92 & 95 \\
+Qwen3.5-9B & 64 & 67 \\
+Qwen3.8-27B & 97 & 96 \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{First-attempt fault-line precision / recall (\%)}
+\label{tab:evaluation-4}
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}
+\hline
+\shortstack{Configuration} & \shortstack{Source\\only} & \shortstack{Dafny\\example} \\
+\hline
+Gemma 4 12B IT & 46.2 / 37 & 50.5 / 49 \\
+Granite 4.2 8B (low thinking) & 90.2 / 37 & 80.4 / 45 \\
+Granite 4.2 8B (no thinking) & 44.3 / 47 & 71.4 / 40 \\
+DeepSeek Flash & 77.0 / 94 & 88.8 / 95 \\
+Qwen3.5-9B & 55.2 / 74 & 62.9 / 73 \\
+Qwen3.8-27B & 89.8 / 97 & 91.6 / 98 \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Accepted first repairs by defect type (50 code, 50 proof)}
+\label{tab:evaluation-5}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
+\hline
+ & \multicolumn{2}{c}{\shortstack{Source\\only}} & \multicolumn{2}{c}{\shortstack{Dafny\\example}} \\
+Configuration & Code & Proof & Code & Proof \\
+\hline
+Gemma 4 12B IT & 18 & 19 & 26 & 23 \\
+Granite 4.2 8B (low thinking) & 25 & 11 & 25 & 19 \\
+Granite 4.2 8B (no thinking) & 24 & 12 & 28 & 10 \\
+DeepSeek Flash & 44 & 48 & 45 & 50 \\
+Qwen3.5-9B & 37 & 27 & 38 & 29 \\
+Qwen3.8-27B & 50 & 47 & 49 & 47 \\
+\hline
+\end{tabularx}
+\end{table}

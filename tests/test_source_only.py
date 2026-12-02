@@ -4,7 +4,7 @@ from unittest.mock import Mock
 
 from repairlab.cases import make_cases
 from repairlab.dafny import Verification
-from repairlab.experiment import RESOURCE_LIMIT_PROMPT, Reply, SOURCE_ONLY_PROMPT, run_case
+from repairlab.experiment import EDIT_INSTRUCTIONS, RESOURCE_LIMIT_PROMPT, Reply, run_case
 
 
 class SourceOnlyTests(unittest.TestCase):
@@ -20,10 +20,10 @@ class SourceOnlyTests(unittest.TestCase):
                 record = run_case(dafny, case, "source_only", client, 3, 1)
                 client.edit.assert_called_once()
                 system, user, *_ = client.edit.call_args.args[0]
-                self.assertEqual(system["content"], SOURCE_ONLY_PROMPT)
+                self.assertEqual(system["content"], "Repair the given Dafny method. " + EDIT_INSTRUCTIONS)
                 numbered = "\n".join(f"{i}: {line}" for i, line in enumerate(case.source.splitlines(), 1))
                 editable = ", ".join(str(slot.line) for slot in case.slots)
-                self.assertEqual(user["content"], f"Editable lines: {editable}\n\n{numbered}\n\n{RESOURCE_LIMIT_PROMPT}")
+                self.assertEqual(user["content"], f"Task: {case.description}\nEditable lines: {editable}\n\n{numbered}\n\n{RESOURCE_LIMIT_PROMPT}")
                 self.assertEqual(record["attempts"][0]["status"], "invalid_edit")
                 self.assertEqual(record["final_source"], case.source)
                 dafny.verify.assert_called_with(case.source, False)

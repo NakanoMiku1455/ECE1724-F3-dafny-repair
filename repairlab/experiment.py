@@ -26,12 +26,13 @@ GENERATED_ARM = "generated_counterexample"
 V4_ARMS = (*V3_ARMS, GENERATED_ARM)
 COUNTEREXAMPLE_ONLY = "counterexample_only"
 ARMS = (*V4_ARMS, COUNTEREXAMPLE_ONLY)
-PROTOCOL_VERSION = 8
+PROTOCOL_VERSION = 9
 MAX_OUTPUT_TOKENS = 1200
 RESOURCE_LIMIT_PROMPT = "You must output an answer in less than 1200 tokens"
 EDIT_INSTRUCTIONS = """You may edit only the executable or proof expressions at the listed lines. Preserve the public specification and all other text. Reply with a JSON object of the form {"edits":{"7":"x + 1"}}. Keys are displayed source line numbers. For example, if line 7 contains `r := x;` and it should assign `x + 1`, use the JSON above. You may edit multiple listed lines. Use existing variables and ordinary Dafny integer, Boolean and conditional expressions."""
 SYSTEM_PROMPT = "Repair a small Dafny method. Use the verifier feedback. " + EDIT_INSTRUCTIONS
 SOURCE_ONLY_PROMPT = "Modify the Dafny method so its proof verifies. " + EDIT_INSTRUCTIONS
+TASK_REPAIR_PROMPT = "Repair the given Dafny method. " + EDIT_INSTRUCTIONS
 GENERATE_PROMPT = (
     "Examine the numbered Dafny method and its specification. Propose a counterexample: "
     "give input values satisfying the preconditions, trace the code, and identify the first violated "
@@ -207,18 +208,20 @@ def parse_edits(answer: str) -> dict[str, str]:
     return parsed["edits"]
 
 
-def model_prompt(case: Case, source: str, feedback: str | None) -> str:
+def model_prompt(case: Case, source: str, feedback: str | None, *, shared_task: bool = True) -> str:
     numbered = "\n".join(f"{i}: {line}" for i, line in enumerate(source.splitlines(), 1))
     editable = ", ".join(str(slot.line) for slot in case.slots)
     method = f"Editable lines: {editable}\n\n{numbered}"
-    if feedback is None:
-        return method
-    return f"Task: {case.description}\n{method}\n\nVerifier feedback:\n{feedback}"
+    if shared_task or feedback is not None:
+        method = f"Task: {case.description}\n{method}"
+    if feedback is not None:
+        method += f"\n\nVerifier feedback:\n{feedback}"
+    return method
 
 
 def run_case(dafny: Dafny, case: Case, arm: str, client: ChatClient | None,
              attempt_limit: int, repetition: int, output_instruction: str = RESOURCE_LIMIT_PROMPT,
-             *, single_attempt_prompt: str | None = None) -> dict:
+             *, single_attempt_prompt: str | None = None, shared_task: bool = True) -> dict:
     started = time.monotonic()
     exposed = arm in ("counterexample", COUNTEREXAMPLE_ONLY)
     source = case.source
@@ -231,12 +234,14 @@ def run_case(dafny: Dafny, case: Case, arm: str, client: ChatClient | None,
     if arm in ("source_only", GENERATED_ARM) or single_attempt_prompt is not None:
         attempt_limit = 1
     system_prompt = SYSTEM_PROMPT if arm in FEEDBACK_ARMS else SOURCE_ONLY_PROMPT
+    if shared_task and single_attempt_prompt is None and arm in ("source_only", COUNTEREXAMPLE_ONLY, GENERATED_ARM):
+        system_prompt = TASK_REPAIR_PROMPT
     verification = initial
     edit_feedback = None
     messages = [{"role": "system", "content": system_prompt}]
     suffix = f"\n\n{output_instruction}" if output_instruction else ""
     if arm == GENERATED_ARM:
-        prompt = model_prompt(case, source, None) + suffix
+        prompt = model_prompt(case, source, None, shared_task=shared_task) + suffix
         model_started = time.monotonic()
         if client is None:
             proposal = Reply("Reference replay demo: no model-generated witness.")
@@ -247,7 +252,8 @@ def run_case(dafny: Dafny, case: Case, arm: str, client: ChatClient | None,
                       "input_tokens": proposal.input_tokens, "output_tokens": proposal.output_tokens}
     for i in range(1, attempt_limit + 1):
         feedback = (edit_feedback or verification.feedback()) if arm in FEEDBACK_ARMS else None
-        prompt = single_attempt_prompt if single_attempt_prompt is not None else model_prompt(case, source, feedback)
+        prompt = single_attempt_prompt if single_attempt_prompt is not None else model_prompt(
+            case, source, feedback, shared_task=shared_task)
         if arm == COUNTEREXAMPLE_ONLY and verification.counterexample:
             prompt += "\n\n" + COUNTEREXAMPLE_ONLY_CONTEXT.format(counterexample=verification.counterexample)
         if generation is not None:
@@ -319,7 +325,7 @@ def evaluate(dafny: Dafny, cases: list[Case], out: Path, client: ChatClient | No
     # Archived runs retain their original arms and shuffle order.
     version = saved["protocol_version"] if saved else PROTOCOL_VERSION
     meta["protocol_version"] = version
-    arms_by_version = {2: FEEDBACK_ARMS, 3: V3_ARMS, 4: V4_ARMS, 5: ARMS, 7: ARMS, 8: ARMS}
+    arms_by_version = {2: FEEDBACK_ARMS, 3: V3_ARMS, 4: V4_ARMS, 5: ARMS, 7: ARMS, 8: ARMS, 9: ARMS}
     if version not in arms_by_version:
         raise ValueError(f"Unsupported protocol version {version}.")
     if counterexample_only and version < 5:
@@ -337,14 +343,18 @@ def evaluate(dafny: Dafny, cases: list[Case], out: Path, client: ChatClient | No
         meta["output_instruction"] = "due to resource limit, you must output in less than 1200 tokens"
     elif version >= 8:
         meta["output_instruction"] = RESOURCE_LIMIT_PROMPT
+    if version >= 9:
+        meta.update(task_description_in_all_arms=True, source_only_system_prompt=TASK_REPAIR_PROMPT,
+                    counterexample_only_system_prompt=TASK_REPAIR_PROMPT)
 
     def trial(case, rep, arm):
-        return run_case(dafny, case, arm, client, attempt_limit, rep, meta.get("output_instruction", ""))
+        return run_case(dafny, case, arm, client, attempt_limit, rep, meta.get("output_instruction", ""),
+                        shared_task=version >= 9)
 
     return run_trials(out, cases, meta, trial)
 
 
-def run_trials(out: Path, cases: list[Case], meta: dict, trial) -> list[dict]:
+def run_trials(out: Path, cases: list[Case], meta: dict, trial, *, progress=None) -> list[dict]:
     """Resume the same protocol and append completed trials in its seeded order."""
     meta_path, log = out / "protocol.json", out / "runs.jsonl"
     if meta_path.exists() and json.loads(meta_path.read_text(encoding="utf-8")) != meta:
@@ -362,6 +372,9 @@ def run_trials(out: Path, cases: list[Case], meta: dict, trial) -> list[dict]:
     if done - {(case.id, rep, arm) for case, rep, arm in queue}:
         raise ValueError("Run log contains records outside this protocol.")
     random.Random(meta["random_order_seed"]).shuffle(queue)
+    completed = len(done)
+    if progress:
+        progress(completed, len(queue))
     for case, rep, arm in queue:
         if (case.id, rep, arm) in done:
             continue
@@ -369,7 +382,11 @@ def run_trials(out: Path, cases: list[Case], meta: dict, trial) -> list[dict]:
         # Only completed arms are appended. If infrastructure fails, rerun with the same protocol.
         with log.open("a", encoding="utf-8") as file:
             file.write(json.dumps(record) + "\n")
-        print(f"{case.id} {arm}: {'accepted' if record['success'] else 'budget exhausted'}", flush=True)
+        completed += 1
+        if progress:
+            progress(completed, len(queue))
+        else:
+            print(f"{case.id} {arm}: {'accepted' if record['success'] else 'budget exhausted'}", flush=True)
     return read_runs(log)
 
 
@@ -380,10 +397,10 @@ def summarize(records: list[dict], protocol: dict) -> dict:
         paired[(row["id"], row["rep"])][row["arm"]] = row
     complete = [pair for pair in paired.values() if pair.keys() == set(arms)]
     expected_pairs = protocol["case_count"] * protocol["repetitions"]
-    single = list(arms) == [COUNTEREXAMPLE_ONLY]
+    single = len(arms) == 1
     unit = "trials" if single else "sets" if "source_only" in arms else "pairs"
-    feedback_arm = COUNTEREXAMPLE_ONLY if single else "counterexample"
-    group_arm = COUNTEREXAMPLE_ONLY if single else "diagnostic"
+    feedback_arm = "counterexample" if "counterexample" in arms else COUNTEREXAMPLE_ONLY
+    group_arm = arms[0]
     result = {f"expected_{unit}": expected_pairs, f"complete_{unit}": len(complete),
               f"incomplete_{unit}": len(paired) - len(complete), f"unstarted_{unit}": expected_pairs - len(paired),
               "groups": {}}
@@ -391,7 +408,7 @@ def summarize(records: list[dict], protocol: dict) -> dict:
         if group == "all":
             pairs = complete
         elif group == "initial_counterexample_available":
-            pairs = [p for p in complete if p[feedback_arm]["initial"]["counterexample"]]
+            pairs = [p for p in complete if feedback_arm in p and p[feedback_arm]["initial"]["counterexample"]]
         else:
             pairs = [p for p in complete if p[group_arm]["kind"] == group]
         n = len(pairs)
@@ -418,9 +435,9 @@ def summarize(records: list[dict], protocol: dict) -> dict:
             }
             if single or "source_only" in arms:
                 scores[arm]["first_attempt_successes"] = sum(row["attempts"][0]["status"] == "accepted" for row in rows)
-        initial_models = sum(bool(p[feedback_arm]["initial"]["counterexample"]) for p in pairs)
-        if single:
-            result["groups"][group] = {"trials": n, "initial_models": initial_models, "arms": scores}
+        initial_models = sum(bool(p[feedback_arm]["initial"]["counterexample"]) for p in pairs if feedback_arm in p)
+        if not set(FEEDBACK_ARMS).issubset(arms):
+            result["groups"][group] = {"trials" if single else "pairs": n, "initial_models": initial_models, "arms": scores}
             continue
         counts = Counter((p["diagnostic"]["success"], p["counterexample"]["success"]) for p in pairs)
         result["groups"][group] = {
@@ -437,7 +454,7 @@ def summarize(records: list[dict], protocol: dict) -> dict:
                 "generated_success_alone": outcomes[False, True], "neither_success": outcomes[False, False],
                 "lift_pp": 100 * (outcomes[False, True] - outcomes[True, False]) / n if n else None,
             }
-    if single:
+    if not set(FEEDBACK_ARMS).issubset(arms):
         return result
     base_scores = defaultdict(list)
     for pair in complete:

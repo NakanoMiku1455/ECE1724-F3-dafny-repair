@@ -50,7 +50,8 @@ def write_report(folder: Path, records: list[dict], protocol: dict) -> dict:
              if unit == "sets" else "")
     if "complete_trials" in summary:
         unit = "trials"
-        scope = f'Each case receives up to {protocol["attempts"]} repair attempts with Dafny counterexample feedback.'
+        scope = (f'Each case receives up to {protocol["attempts"]} repair attempts with Dafny counterexample feedback.'
+                 if protocol["arms"] == [COUNTEREXAMPLE_ONLY] else "")
     if GENERATED_ARM in protocol.get("arms", ()):
         scope += " The LLM counterexample condition uses one proposal call followed by one repair call."
     document = f"""<!doctype html>

@@ -60,10 +60,7 @@ def diagnostic_cues(case: Case, diagnostic: str) -> dict[str, str]:
 
 
 def study_prompt(case: Case, arm: str, cues: dict[str, str]) -> str:
-    prompt = f"Task: {case.description}\n" + model_prompt(case, case.source, None)
-    if arm != "source_only":
-        prompt += "\n\nVerifier feedback:\n" + cues[arm]
-    return prompt
+    return model_prompt(case, case.source, cues[arm] if arm != "source_only" else None)
 
 
 def summarize(records: list[dict]) -> dict:

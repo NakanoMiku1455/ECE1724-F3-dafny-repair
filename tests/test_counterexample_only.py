@@ -6,11 +6,25 @@ from unittest.mock import Mock
 
 from repairlab.cases import make_cases
 from repairlab.dafny import Verification
-from repairlab.experiment import GENERATED_ARM, RESOURCE_LIMIT_PROMPT, Reply, evaluate, model_prompt, run_case
+from repairlab.experiment import (GENERATED_ARM, GENERATE_PROMPT, RESOURCE_LIMIT_PROMPT, SOURCE_ONLY_PROMPT,
+                                  TASK_REPAIR_PROMPT, Reply, evaluate, model_prompt, run_case)
 from repairlab.report import write_report
 
 
 class CounterexampleOnlyTests(unittest.TestCase):
+    def test_archived_prompt_still_replays_without_task_description(self):
+        case = make_cases("formal")[0]
+        dafny = Mock()
+        dafny.verify.return_value = Verification("verification_failure", "diagnostic", "witness", 0)
+        client = Mock()
+        client.edit.return_value = Reply("invalid edit")
+        row = run_case(dafny, case, "counterexample_only", client, 1, 1, "", shared_task=False)
+        prompt = row["attempts"][0]["prompt"]
+        self.assertTrue(prompt.startswith("Editable lines:"))
+        self.assertIn("an expert found", prompt)
+        self.assertNotIn("Task:", prompt)
+        self.assertEqual(client.edit.call_args.args[0][0]["content"], SOURCE_ONLY_PROMPT)
+
     def test_standalone_condition_resumes_and_reports_trials(self):
         case = make_cases("pilot")[0]
         dafny = Mock(version="4.11.0", timeout=25)
@@ -53,6 +67,7 @@ class CounterexampleOnlyTests(unittest.TestCase):
         self.assertEqual(prompts[2], model_prompt(case, edited, None) + "\n\n" + RESOURCE_LIMIT_PROMPT)
         self.assertTrue(all(call.args[1] for call in dafny.verify.call_args_list))
         messages = client.edit.call_args.args[0]
+        self.assertEqual(messages[0]["content"], TASK_REPAIR_PROMPT)
         self.assertEqual([m["content"] for m in messages if m["role"] == "user"], prompts)
         self.assertNotIn("private diagnostic", str(messages))
 
@@ -78,4 +93,7 @@ class CounterexampleOnlyTests(unittest.TestCase):
         for request, logged in zip(client.edit.call_args_list, [record["generation"], record["attempts"][0]]):
             user_prompt = next(m["content"] for m in request.args[0] if m["role"] == "user")
             self.assertEqual(user_prompt, logged["prompt"])
+            self.assertTrue(user_prompt.startswith(f"Task: {case.description}\n"))
             self.assertTrue(user_prompt.endswith("\n\nYou must output an answer in less than 1200 tokens"))
+        self.assertEqual(client.edit.call_args_list[0].args[0][0]["content"], GENERATE_PROMPT)
+        self.assertEqual(client.edit.call_args_list[1].args[0][0]["content"], TASK_REPAIR_PROMPT)

@@ -6,38 +6,15 @@ import os
 from pathlib import Path
 import shutil
 import signal
-import socket
 import subprocess
 import sys
-import time
-from urllib.error import URLError
-from urllib.request import urlopen
 
+from repairlab.local_server import local_server
 from download_models import MODELS, download_model
 from repairlab.experiment import ARMS, COUNTEREXAMPLE_ONLY, PROTOCOL_VERSION, json_file
 
 
 ROOT = Path(__file__).resolve().parent
-
-
-def wait_until_ready(server, base, model):
-    deadline = time.monotonic() + 300
-    while time.monotonic() < deadline:
-        if server.poll() is not None:
-            raise RuntimeError(f"llama-server exited during startup (status {server.returncode}).")
-        try:
-            with urlopen(base + "/health", timeout=2) as response:
-                ready = json.load(response).get("status") == "ok"
-        except (URLError, TimeoutError, ConnectionError):
-            ready = False
-        if ready:
-            with urlopen(base + "/v1/models", timeout=5) as response:
-                models = json.load(response)["data"]
-            if not any(entry["id"] == model for entry in models):
-                raise RuntimeError(f"{base} did not advertise {model}.")
-            return
-        time.sleep(1)
-    raise RuntimeError(f"llama-server did not become ready at {base} within five minutes.")
 
 
 def main():
@@ -68,12 +45,10 @@ def main():
         parser.error(f"Cannot find {args.server or 'llama-server'!r}. Install llama.cpp or set LLAMA_SERVER.")
     if not 1 <= args.port <= 65535:
         parser.error("--port must be between 1 and 65535.")
-    with socket.socket() as probe:
-        probe.bind(("127.0.0.1", args.port))
 
     weights = download_model(args.model)
-    is_qwen = args.model == "qwen38"
-    alias = "qwen3.8-27b-ud-q3-k-xl" if is_qwen else weights.stem
+    is_qwen = args.model.startswith("qwen")
+    alias = weights.stem.lower() if is_qwen else weights.stem
     outputs = {}
     arms = [COUNTEREXAMPLE_ONLY] if args.counterexample_only else list(ARMS)
     suffix = "-counterexample-only" if args.counterexample_only else ""
@@ -111,9 +86,7 @@ def main():
             parser.error(f"{out} contains trials with unknown server settings.")
         else:
             json_file(path, settings)
-    server = subprocess.Popen(command)
-    try:
-        wait_until_ready(server, base, alias)
+    with local_server(command, args.port, alias) as server:
         print(f"{alias} ready at {base}/v1", flush=True)
         if args.ablation:
             out = args.output_root.resolve() / f"ablation-{alias}-ltc-v1"
@@ -130,14 +103,6 @@ def main():
                             "--model", alias, *(["--counterexample-only"] if args.counterexample_only else [])],
                            cwd=ROOT, env=env, check=True)
         return 0
-    finally:
-        if server.poll() is None:
-            server.terminate()
-            try:
-                server.wait(timeout=10)
-            except subprocess.TimeoutExpired:
-                server.kill()
-                server.wait()
 
 
 if __name__ == "__main__":

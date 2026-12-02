@@ -1,0 +1,194 @@
+{
+  "complete_sets": 100,
+  "expected_sets": 100,
+  "groups": {
+    "all": {
+      "arms": {
+        "counterexample_only": {
+          "accepted_with_code_change": 46,
+          "calls_with_usage": 156,
+          "first_attempt_successes": 67,
+          "input_tokens_reported": 120375,
+          "mean_attempts": 1.56,
+          "mean_extraction_seconds": 1.8004499999999735,
+          "mean_runtime_seconds": 6.35811999999999,
+          "output_tokens_reported": 8027,
+          "success_rate": 0.84,
+          "successes": 84
+        },
+        "source_only": {
+          "accepted_with_code_change": 39,
+          "calls_with_usage": 100,
+          "first_attempt_successes": 64,
+          "input_tokens_reported": 32202,
+          "mean_attempts": 1.0,
+          "mean_extraction_seconds": 0.0,
+          "mean_runtime_seconds": 2.9996900000000095,
+          "output_tokens_reported": 3036,
+          "success_rate": 0.64,
+          "successes": 64
+        }
+      },
+      "initial_models": 100,
+      "pairs": 100
+    },
+    "code": {
+      "arms": {
+        "counterexample_only": {
+          "accepted_with_code_change": 43,
+          "calls_with_usage": 71,
+          "first_attempt_successes": 38,
+          "input_tokens_reported": 54632,
+          "mean_attempts": 1.42,
+          "mean_extraction_seconds": 1.5334599999999592,
+          "mean_runtime_seconds": 6.349120000000003,
+          "output_tokens_reported": 5402,
+          "success_rate": 0.86,
+          "successes": 43
+        },
+        "source_only": {
+          "accepted_with_code_change": 37,
+          "calls_with_usage": 50,
+          "first_attempt_successes": 37,
+          "input_tokens_reported": 16176,
+          "mean_attempts": 1.0,
+          "mean_extraction_seconds": 0.0,
+          "mean_runtime_seconds": 3.0400000000000182,
+          "output_tokens_reported": 1292,
+          "success_rate": 0.74,
+          "successes": 37
+        }
+      },
+      "initial_models": 50,
+      "pairs": 50
+    },
+    "initial_counterexample_available": {
+      "arms": {
+        "counterexample_only": {
+          "accepted_with_code_change": 46,
+          "calls_with_usage": 156,
+          "first_attempt_successes": 67,
+          "input_tokens_reported": 120375,
+          "mean_attempts": 1.56,
+          "mean_extraction_seconds": 1.8004499999999735,
+          "mean_runtime_seconds": 6.35811999999999,
+          "output_tokens_reported": 8027,
+          "success_rate": 0.84,
+          "successes": 84
+        },
+        "source_only": {
+          "accepted_with_code_change": 39,
+          "calls_with_usage": 100,
+          "first_attempt_successes": 64,
+          "input_tokens_reported": 32202,
+          "mean_attempts": 1.0,
+          "mean_extraction_seconds": 0.0,
+          "mean_runtime_seconds": 2.9996900000000095,
+          "output_tokens_reported": 3036,
+          "success_rate": 0.64,
+          "successes": 64
+        }
+      },
+      "initial_models": 100,
+      "pairs": 100
+    },
+    "proof": {
+      "arms": {
+        "counterexample_only": {
+          "accepted_with_code_change": 3,
+          "calls_with_usage": 85,
+          "first_attempt_successes": 29,
+          "input_tokens_reported": 65743,
+          "mean_attempts": 1.7,
+          "mean_extraction_seconds": 2.067439999999988,
+          "mean_runtime_seconds": 6.367119999999977,
+          "output_tokens_reported": 2625,
+          "success_rate": 0.82,
+          "successes": 41
+        },
+        "source_only": {
+          "accepted_with_code_change": 2,
+          "calls_with_usage": 50,
+          "first_attempt_successes": 27,
+          "input_tokens_reported": 16026,
+          "mean_attempts": 1.0,
+          "mean_extraction_seconds": 0.0,
+          "mean_runtime_seconds": 2.9593800000000012,
+          "output_tokens_reported": 1744,
+          "success_rate": 0.54,
+          "successes": 27
+        }
+      },
+      "initial_models": 50,
+      "pairs": 50
+    }
+  },
+  "incomplete_sets": 0,
+  "protocol": {
+    "api_base": "http://127.0.0.1:18124/v1",
+    "arms": [
+      "source_only",
+      "counterexample_only"
+    ],
+    "attempts": 3,
+    "case_count": 100,
+    "counterexample_only_context": "Here's a counter example an expert found to the proof and this code: {counterexample}, fix the function with that.",
+    "counterexample_only_system_prompt": "Repair the given Dafny method. You may edit only the executable or proof expressions at the listed lines. Preserve the public specification and all other text. Reply with a JSON object of the form {\"edits\":{\"7\":\"x + 1\"}}. Keys are displayed source line numbers. For example, if line 7 contains `r := x;` and it should assign `x + 1`, use the JSON above. You may edit multiple listed lines. Use existing variables and ordinary Dafny integer, Boolean and conditional expressions.",
+    "dafny": "4.11.0+fcb2042d6d043a2634f0854338c08feeaaaf4ae2",
+    "diagnostic_reference": "formal-qwen35-9b-q3-1200t-3a-four-arms",
+    "generated_counterexample_attempts": 1,
+    "generated_repair_context": "Your proposed counterexample is unverified. Consider it when repairing the method:",
+    "generation_system_prompt": "Examine the numbered Dafny method and its specification. Propose a counterexample: give input values satisfying the preconditions, trace the code, and identify the first violated assertion, invariant, or postcondition. If the problem is a missing proof fact, give a state permitted by the proof assumptions and identify the obligation it fails. Distinguish an abstract proof state from a reachable execution. If you cannot find a witness, say so. Do not propose edits.",
+    "local_server": {
+      "model_repo": "unsloth/Qwen3.5-9B-GGUF",
+      "model_revision": "12882f50993b7c39f492f9749ea30bd37d7d959b",
+      "server_arguments": [
+        "--alias",
+        "qwen3.5-9b-ud-q3-k-xl",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "18124",
+        "--ctx-size",
+        "4096",
+        "--parallel",
+        "1",
+        "--temp",
+        "0",
+        "--seed",
+        "1724",
+        "--device",
+        "Vulkan0",
+        "--gpu-layers",
+        "all",
+        "--no-cache-prompt",
+        "--cache-ram",
+        "0",
+        "--reasoning",
+        "off"
+      ],
+      "server_build": 12359,
+      "weights_sha256": "aae0879e1be99ce93f0d56217f8185a399e25ad68a8ebbc095f362706283062f"
+    },
+    "max_completion_tokens": 1200,
+    "max_concurrent_trials": 1,
+    "mode": "model",
+    "model": "qwen3.5-9b-ud-q3-k-xl",
+    "output_instruction_by_arm": {
+      "counterexample_only": "",
+      "source_only": ""
+    },
+    "protocol_version": 9,
+    "python": "3.12.11",
+    "random_order_seed": 1724,
+    "repetitions": 1,
+    "source_only_attempts": 1,
+    "source_only_system_prompt": "Repair the given Dafny method. You may edit only the executable or proof expressions at the listed lines. Preserve the public specification and all other text. Reply with a JSON object of the form {\"edits\":{\"7\":\"x + 1\"}}. Keys are displayed source line numbers. For example, if line 7 contains `r := x;` and it should assign `x + 1`, use the JSON above. You may edit multiple listed lines. Use existing variables and ordinary Dafny integer, Boolean and conditional expressions.",
+    "suite_sha256": "5250453e13c8afc1a100d400f7a822bb2bc303c936b56f2caef6c02f4e8d5eff",
+    "system_prompt": "Repair a small Dafny method. Use the verifier feedback. You may edit only the executable or proof expressions at the listed lines. Preserve the public specification and all other text. Reply with a JSON object of the form {\"edits\":{\"7\":\"x + 1\"}}. Keys are displayed source line numbers. For example, if line 7 contains `r := x;` and it should assign `x + 1`, use the JSON above. You may edit multiple listed lines. Use existing variables and ordinary Dafny integer, Boolean and conditional expressions.",
+    "task_description_in_all_arms": true,
+    "token_limit_field": "max_tokens",
+    "tool_seconds": 25
+  },
+  "unstarted_sets": 0
+}
