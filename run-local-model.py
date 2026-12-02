@@ -50,6 +50,8 @@ def main():
                        help="Run the 20-case individual diagnostic cue study with Gemma.")
     parser.add_argument("--counterexample-only", action="store_true",
                         help="Run only the Dafny counterexample-only condition in the selected suites.")
+    parser.add_argument("--greedy", action="store_true",
+                        help="Use temperature 0 and the server defaults for top-p and top-k.")
     parser.add_argument("--server", default=os.getenv("LLAMA_SERVER"),
                         help="llama-server executable (default: LLAMA_SERVER, PATH, or the local b12849 build).")
     parser.add_argument("--port", type=int, default=18124)
@@ -83,7 +85,9 @@ def main():
         outputs[suite] = out
 
     base = f"http://127.0.0.1:{args.port}"
-    sampling = ["--temp", "1.0", "--top-p", "0.95", "--top-k", "64"] if args.model == "gemma" else ["--temp", "0"]
+    sampling = ["--temp", "0"]
+    if args.model == "gemma" and not args.greedy:
+        sampling = ["--temp", "1.0", "--top-p", "0.95", "--top-k", "64"]
     reasoning = ["--reasoning-effort", "minimal", "--reasoning", "off", "--reasoning-budget", "0"]
     if args.ablation:
         from ablations.study import THINKING_BUDGET, run

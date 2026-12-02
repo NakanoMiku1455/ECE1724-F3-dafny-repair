@@ -1,0 +1,43 @@
+{
+  "arms": {
+    "C": {
+      "accepted": 7,
+      "calls_with_completion_usage": 20,
+      "cap_hits": 11,
+      "median_completion_tokens": 1200.0
+    },
+    "L": {
+      "accepted": 5,
+      "calls_with_completion_usage": 20,
+      "cap_hits": 12,
+      "median_completion_tokens": 1200.0
+    },
+    "T": {
+      "accepted": 5,
+      "calls_with_completion_usage": 20,
+      "cap_hits": 12,
+      "median_completion_tokens": 1200.0
+    },
+    "source_only": {
+      "accepted": 8,
+      "calls_with_completion_usage": 20,
+      "cap_hits": 10,
+      "median_completion_tokens": 748.0
+    }
+  },
+  "complete_four_arm_cases": 20,
+  "paired_vs_source_only": {
+    "C": {
+      "cue_alone_repaired": 2,
+      "source_alone_repaired": 3
+    },
+    "L": {
+      "cue_alone_repaired": 1,
+      "source_alone_repaired": 4
+    },
+    "T": {
+      "cue_alone_repaired": 1,
+      "source_alone_repaired": 4
+    }
+  }
+}

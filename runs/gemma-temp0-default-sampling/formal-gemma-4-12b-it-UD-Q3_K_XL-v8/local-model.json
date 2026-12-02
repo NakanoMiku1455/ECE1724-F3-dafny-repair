@@ -1,0 +1,30 @@
+{
+  "model_repo": "unsloth/gemma-4-12b-it-GGUF",
+  "model_revision": "fc034cfff751157913579611efad8462ac1be606",
+  "server_arguments": [
+    "--alias",
+    "gemma-4-12b-it-UD-Q3_K_XL",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "18124",
+    "--ctx-size",
+    "8192",
+    "--parallel",
+    "1",
+    "--temp",
+    "0",
+    "--seed",
+    "1724",
+    "--no-cache-prompt",
+    "--cache-ram",
+    "0",
+    "--reasoning-effort",
+    "minimal",
+    "--reasoning",
+    "off",
+    "--reasoning-budget",
+    "0"
+  ],
+  "server_build": "llama-b12849"
+}

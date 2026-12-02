@@ -1,0 +1,253 @@
+{
+  "arms": [
+    "source_only",
+    "L",
+    "T",
+    "C"
+  ],
+  "attempts": 1,
+  "case_count": 20,
+  "completion_tokens_include_thinking": true,
+  "dafny": "4.11.0+fcb2042d6d043a2634f0854338c08feeaaaf4ae2",
+  "max_completion_tokens": 1200,
+  "model": "gemma-4-12b-it-UD-Q3_K_XL",
+  "output_instruction": "You must output an answer in less than 1200 tokens",
+  "protocol_version": 1,
+  "random_order_seed": 1724,
+  "repetitions": 1,
+  "sample": [
+    {
+      "base_id": "Advance3",
+      "cues": {
+        "C": "invariant r == 3 + (-2) * i",
+        "L": "9",
+        "T": "this invariant could not be proved to be maintained by the loop"
+      },
+      "id": "formal-069",
+      "kind": "code"
+    },
+    {
+      "base_id": "ScaledMaximum3",
+      "cues": {
+        "C": "assert r == (if x >= y then 3 * x else 3 * y);",
+        "L": "11",
+        "T": "assertion might not hold"
+      },
+      "id": "formal-058",
+      "kind": "code"
+    },
+    {
+      "base_id": "ShiftedDistance1",
+      "cues": {
+        "C": "assert r <= (if x < (-2) then (-2) - x else x - (-2));",
+        "L": "10",
+        "T": "assertion might not hold"
+      },
+      "id": "formal-025",
+      "kind": "code"
+    },
+    {
+      "base_id": "ShiftedSum3",
+      "cues": {
+        "C": "invariant r == i * (i + 1) / 2 + 5 * i",
+        "L": "9",
+        "T": "this invariant could not be proved to be maintained by the loop"
+      },
+      "id": "formal-093",
+      "kind": "code"
+    },
+    {
+      "base_id": "Advance1",
+      "cues": {
+        "C": "invariant r == 1 + (3) * i",
+        "L": "9",
+        "T": "this invariant could not be proved to be maintained by the loop"
+      },
+      "id": "formal-061",
+      "kind": "code"
+    },
+    {
+      "base_id": "ShiftedSum1",
+      "cues": {
+        "C": "{",
+        "L": "4",
+        "T": "a postcondition could not be proved on this return path"
+      },
+      "id": "formal-086",
+      "kind": "code"
+    },
+    {
+      "base_id": "CapUpper2",
+      "cues": {
+        "C": "assert r <= (if x > 4 then 4 else x);",
+        "L": "10",
+        "T": "assertion might not hold"
+      },
+      "id": "formal-009",
+      "kind": "code"
+    },
+    {
+      "base_id": "ShiftedSum2",
+      "cues": {
+        "C": "invariant r == i * (i + 1) / 2 + 2 * i",
+        "L": "9",
+        "T": "this invariant could not be proved to be maintained by the loop"
+      },
+      "id": "formal-089",
+      "kind": "code"
+    },
+    {
+      "base_id": "ShiftedDistance2",
+      "cues": {
+        "C": "assert r <= (if x < (1) then (1) - x else x - (1));",
+        "L": "10",
+        "T": "assertion might not hold"
+      },
+      "id": "formal-029",
+      "kind": "code"
+    },
+    {
+      "base_id": "ShiftedSum4",
+      "cues": {
+        "C": "invariant r == i * (i + 1) / 2 + 7 * i",
+        "L": "9",
+        "T": "this invariant could not be proved to be maintained by the loop"
+      },
+      "id": "formal-097",
+      "kind": "code"
+    },
+    {
+      "base_id": "CapLower3",
+      "cues": {
+        "C": "assert r == (if x < -7 then -7 else x) + 1;",
+        "L": "11",
+        "T": "assertion might not hold"
+      },
+      "id": "formal-024",
+      "kind": "proof"
+    },
+    {
+      "base_id": "OddSum2",
+      "cues": {
+        "C": "invariant 0 <= i < n",
+        "L": "8",
+        "T": "this invariant could not be proved to be maintained by the loop"
+      },
+      "id": "formal-079",
+      "kind": "proof"
+    },
+    {
+      "base_id": "ShiftedDistance3",
+      "cues": {
+        "C": "assert r < (if x < (3) then (3) - x else x - (3));",
+        "L": "10",
+        "T": "assertion might not hold"
+      },
+      "id": "formal-035",
+      "kind": "proof"
+    },
+    {
+      "base_id": "TieredCharge1",
+      "cues": {
+        "C": "assert r < (if x < (-3) then 1 else 1 + x - (-3));",
+        "L": "10",
+        "T": "assertion might not hold"
+      },
+      "id": "formal-039",
+      "kind": "proof"
+    },
+    {
+      "base_id": "CapUpper3",
+      "cues": {
+        "C": "assert r < (if x > 7 then 7 else x);",
+        "L": "10",
+        "T": "assertion might not hold"
+      },
+      "id": "formal-019",
+      "kind": "proof"
+    },
+    {
+      "base_id": "ScaledMaximum2",
+      "cues": {
+        "C": "assert r < (if x >= y then 2 * x else 2 * y);",
+        "L": "10",
+        "T": "assertion might not hold"
+      },
+      "id": "formal-055",
+      "kind": "proof"
+    },
+    {
+      "base_id": "OddSum3",
+      "cues": {
+        "C": "{",
+        "L": "4",
+        "T": "a postcondition could not be proved on this return path"
+      },
+      "id": "formal-084",
+      "kind": "proof"
+    },
+    {
+      "base_id": "ScaledMaximum1",
+      "cues": {
+        "C": "assert r < (if x >= y then 1 * x else 1 * y);",
+        "L": "10",
+        "T": "assertion might not hold"
+      },
+      "id": "formal-051",
+      "kind": "proof"
+    },
+    {
+      "base_id": "CapUpper1",
+      "cues": {
+        "C": "assert r == (if x > 2 then 2 else x) + 1;",
+        "L": "11",
+        "T": "assertion might not hold"
+      },
+      "id": "formal-004",
+      "kind": "proof"
+    },
+    {
+      "base_id": "OddSum1",
+      "cues": {
+        "C": "{",
+        "L": "4",
+        "T": "a postcondition could not be proved on this return path"
+      },
+      "id": "formal-076",
+      "kind": "proof"
+    }
+  ],
+  "sample_seed": 1724,
+  "server": {
+    "model_repo": "unsloth/gemma-4-12b-it-GGUF",
+    "model_revision": "fc034cfff751157913579611efad8462ac1be606",
+    "server_arguments": [
+      "--alias",
+      "gemma-4-12b-it-UD-Q3_K_XL",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "18124",
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--temp",
+      "0",
+      "--seed",
+      "1724",
+      "--no-cache-prompt",
+      "--cache-ram",
+      "0",
+      "--reasoning",
+      "on",
+      "--reasoning-budget",
+      "128"
+    ],
+    "server_build": "llama-b12849"
+  },
+  "study": "individual_diagnostic_cues",
+  "suite_sha256": "5250453e13c8afc1a100d400f7a822bb2bc303c936b56f2caef6c02f4e8d5eff",
+  "system_prompt": "Modify the Dafny method so its proof verifies. You may edit only the executable or proof expressions at the listed lines. Preserve the public specification and all other text. Reply with a JSON object of the form {\"edits\":{\"7\":\"x + 1\"}}. Keys are displayed source line numbers. For example, if line 7 contains `r := x;` and it should assign `x + 1`, use the JSON above. You may edit multiple listed lines. Use existing variables and ordinary Dafny integer, Boolean and conditional expressions.",
+  "thinking_budget_tokens": 128
+}
