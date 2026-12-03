@@ -2,6 +2,93 @@
 
 An ECE1724 F3 course project on using Dafny feedback to repair executable code and proof annotations. We compare five feedback conditions across six model configurations on the same 100 defects. A repair counts only if Dafny verifies it under the original contract and its output agrees with an independent oracle on every input in the case's finite domain.
 
+[Prompts](#prompts) · [Worked examples](#worked-examples) · [Formal results](#formal-results) · [Reproduction](#reproduce-the-analysis)
+
+## Prompts
+
+A repair request contains the numbered Dafny method, its contract, and the lines the model can edit. Where supplied, an English task description appears above the source. The system prompt asks for one JSON object with an `edits` map from line numbers to replacement expressions. The contract and all text outside those expressions are fixed. The expected outputs, reference implementation, defect type, and injected fault line stay in the grader.
+
+| Condition | ID in `runs.jsonl` | What the model receives in addition to the numbered method and edit list | Calls per case |
+| --- | --- | --- | --- |
+| Source only | `source_only` | English task description in the v9 run | One repair |
+| Dafny example only | `counterexample_only` | English task description in v9 and Dafny's potential counterexample, framed as an expert-provided example when available | Up to two or three repairs |
+| Diagnostics | `diagnostic` | English task description and Dafny's standard error output | Up to two or three repairs |
+| Diagnostics + Dafny example | `counterexample` | The same diagnostic, followed by Dafny's potential counterexample when available | Up to two or three repairs |
+| Self-generated example | `generated_counterexample` | A separate call asks the model for a witness. Its proposal is passed to the repair call with the label “Your proposed counterexample is unverified.” | One proposal and one repair |
+
+The diagnostic pair shares the repair system prompt and retry budget. Verifier-feedback conditions allow up to two repair attempts for DeepSeek and three for the local models. Every call has a **1,200-token output cap**. The proposal and repair in the self-generated condition each have their own cap.
+
+<details>
+<summary>System prompts and log fields</summary>
+
+The two diagnostic conditions begin with “Repair a small Dafny method. Use the verifier feedback.” The v9 source-only and Dafny-example-only conditions begin with “Repair the given Dafny method.” The archived self-generated repair call begins with “Modify the Dafny method so its proof verifies.” Each uses the same edit instructions.
+
+The self-generated condition starts with this separate proposal prompt:
+
+```text
+Examine the numbered Dafny method and its specification. Propose a counterexample: give input values satisfying the preconditions, trace the code, and identify the first violated assertion, invariant, or postcondition. If the problem is a missing proof fact, give a state permitted by the proof assumptions and identify the obligation it fails. Distinguish an abstract proof state from a reachable execution. If you cannot find a witness, say so. Do not propose edits.
+```
+
+See the [prompt implementation](repairlab/experiment.py#L31-L44), the [v9 Qwen3.5 protocol](runs/formal-shared-task-v9/source-and-dafny/qwen35/protocol.json), and the [archived Qwen3.5 protocol](runs/formal-qwen35-9b-q3-1200t-3a-four-arms/protocol.json). In a trial row, `attempts[0].prompt` and `attempts[0].reply` hold the first repair request's user message and reply. For the self-generated condition, `generation.prompt` and `generation.reply` hold the proposal call's user message and reply.
+
+</details>
+
+## Worked examples
+
+### Code defect in `OddSum1` (`formal-073`)
+
+The method should return the sum of the first `n` odd numbers. The mutant adds an extra `+ 1` to the loop update at line 12. This is the complete user message from the [Qwen3.5 v9 source-only trial](runs/formal-shared-task-v9/source-and-dafny/qwen35/runs.jsonl#L17):
+
+```text
+Task: Sum n consecutive odd terms, starting at 1.
+Editable lines: 5, 6, 8, 9, 12, 13, 15
+
+1: method OddSum1(n: int) returns (r: int)
+2:   requires 0 <= n <= 12
+3:   ensures r == n * n + 0 * n
+4: {
+5:   var i := 0;
+6:   r := 0;
+7:   while i < n
+8:     invariant 0 <= i <= n
+9:     invariant r == i * i + 0 * i
+10:     decreases n - i
+11:   {
+12:     r := (r + 2 * i + 1) + 1;
+13:     i := i + 1;
+14:   }
+15:   r := r;
+16: }
+```
+
+The same case appears in all five conditions below. Feedback is abbreviated here. The links open the recorded prompts and replies.
+
+| Condition | Case-specific feedback | Recorded Qwen3.5 trial |
+| --- | --- | --- |
+| Source only | No feedback block | [v9 source only](runs/formal-shared-task-v9/source-and-dafny/qwen35/runs.jsonl#L17) |
+| Dafny example only | Dafny's potential trace includes the assignment `assume 2 == n` | [v9 Dafny example only](runs/formal-shared-task-v9/source-and-dafny/qwen35/runs.jsonl#L106) |
+| Diagnostics | `Candidate.dfy(9,16): Error: this invariant could not be proved to be maintained by the loop` | [Archived diagnostics](runs/formal-qwen35-9b-q3-1200t-3a-four-arms/runs.jsonl#L152) |
+| Diagnostics + Dafny example | The same line-9 diagnostic and Dafny's potential trace for `n = 2` | [Archived combined feedback](runs/formal-qwen35-9b-q3-1200t-3a-four-arms/runs.jsonl#L280) |
+| Self-generated example | The model proposed `n = 1` and traced the loop to `i = 1, r = 2`, which violates the invariant on line 9 | [Archived proposal and repair](runs/formal-qwen35-9b-q3-1200t-3a-four-arms/runs.jsonl#L104) |
+
+Replaying Dafny's input `n = 2` gives output `6` from the mutant and expected output `4`. Qwen3.5 returned this accepted reply in the source-only trial:
+
+```json
+{"edits":{"12":"r := r + 2 * i + 1;"}}
+```
+
+The grader normalizes the assignment to its replacement expression, verifies the repaired method, and checks all 13 inputs from `0` through `12`. The injected change is on line 12, and Dafny's standard error points to the invariant on line 9.
+
+### Proof defect in `OddSum1` (`formal-076`)
+
+Here the loop invariant is weakened, so Dafny can consider a state with `n = 10`, `i = 10`, and `r = 101`. Concrete execution with `n = 10` returns the expected `100`. The method produces the expected output across its whole finite domain. Qwen3.5's [accepted proof repair](runs/formal-qwen35-9b-q3-1200t-3a-four-arms/runs.jsonl#L326) restores the invariant at line 9:
+
+```json
+{"edits":{"9":"invariant r == i * i + 0 * i"}}
+```
+
+Find the prompts' source and edit lists in [formal tasks](benchmark/formal/tasks.jsonl#L73-L76), the grading data in [formal grading](benchmark/formal/grading.jsonl#L73-L76), and the replay results in the [formal audit](results/formal-audit.json).
+
 ## Formal results
 
 Each score is the number of cases accepted on the **first repair attempt**, out of 100. The last column gives the change in percentage points when a native Dafny counterexample is added to standard diagnostics.
@@ -23,7 +110,7 @@ In the matched diagnostic pair, adding a counterexample helped two configuration
 - **1,800 archived trials.** Diagnostics, diagnostics plus a Dafny example, and self-generated examples come from the configurations mapped in [`evaluation.py`](evaluation.py). The two diagnostic conditions use the same benchmark, model settings, repair prompt, and per-case budget within each archived configuration.
 - **Self-generated examples.** The archived workflow makes a separate proposal call and omits the English task description used by the v9 source baseline. Its scores against that baseline describe the two workflows as run. The difference can't be attributed to the example alone.
 
-These results cover single-expression mutations in short Dafny methods. Each formal method contributes four related cases. The experiment uses a 1,200-token cap **per model call**, so the proposal-and-repair workflow has two separately capped calls.
+These results cover single-expression mutations in short Dafny methods. Each formal method contributes four related cases.
 
 ## Benchmark and repair procedure
 
@@ -36,17 +123,7 @@ The formal suite includes 21 original teaching methods and four adapted from Daf
 
 All 50 formal code defects produced an incorrect output when the input from Dafny's potential counterexample was replayed. All 50 formal proof defects produced the expected output on replay. A potential counterexample for a proof defect can describe an intermediate state allowed by an invariant. [Formal audit](results/formal-audit.json) · [Pilot audit](results/pilot-audit.json)
 
-The model sees the numbered method, its contract, and the editable lines. It returns a JSON map from line numbers to replacement expressions. The runner applies valid edits, checks the candidate with Dafny, and replays the case's finite input domain against the oracle. Task and grading data are stored separately, keeping the expected outputs and injected fault location out of the repair prompt.
-
-| Condition | Feedback supplied to the model | Repair budget |
-| --- | --- | --- |
-| Source only | Source, contract, editable lines, and the task description in v9 | One repair |
-| Dafny example only | Source context with Dafny's potential counterexample when available | Two or three repairs |
-| Diagnostics | Source context and standard Dafny verification errors | Two or three repairs |
-| Diagnostics + Dafny example | Standard diagnostics with the extracted potential counterexample when available | Two or three repairs |
-| Self-generated example | Source context with an unverified example proposed by the same model in a separate call | One proposal and one repair |
-
-The verifier-feedback conditions allow up to two repair attempts for DeepSeek and three for the local configurations. The main table uses the first attempt so every condition has one scored repair submission. The trial logs retain subsequent attempts, token usage where reported, and end-to-end time, including verification, counterexample extraction, and replay.
+The runner applies valid edits, checks the candidate with Dafny, and replays the case's finite input domain against the oracle. The main table uses the first attempt so every condition has one scored repair submission. The trial logs retain subsequent attempts, token usage where reported, and end-to-end time, including verification, counterexample extraction, and replay.
 
 ## Gemma diagnostic cue study
 
@@ -78,6 +155,7 @@ Install [Dafny 4.11.0](https://github.com/dafny-lang/dafny/releases/tag/v4.11.0)
 ```sh
 python -m unittest discover -s tests -v
 python -m repairlab show pilot-001
+python -m repairlab show formal-073
 python -m repairlab audit --suite pilot --out runs/local-audit/pilot.json
 python -m repairlab run --suite pilot --audit results/pilot-audit.json --out runs/reference-demo --demo
 ```
